@@ -18,7 +18,9 @@ An entry to the **Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026** on Devpo
 - Repo: public on GitHub as `lol-hackathon` (first push 2026-12-19).
 - GRID data: downloaded (sparse `lol` + `meta`) on 2026-12-19 and first examined. Findings in `docs/DATA.md`. A Python venv (`.venv`, ignored) has `zstandard` and `pandas`.
 
-## The idea (summary; full notes in `docs/IDEAS.md`)
+## The idea (summary; full notes in `docs/IDEAS.md`, full-scope analysis plan in `docs/METHODOLOGY.md`)
+
+**Core question (general across teams; Cloud9 is an optional case study):** given our players, the opponent and the picks on the board, which next pick gives a similar win probability with less dependence on a favorable early game? Report **exposure** (chance of falling behind) and **recovery** (win chance once behind by a fixed amount, compared under the same early-game scenarios) separately. Gold difference at 15 minutes is the first EDA checkpoint. Draft decisions use only what was known at that pick (plausible roles, not realized roles). Estimate from the full pool, then personalize, labeling how much rests on own history.
 
 **Draft as risk pricing.** Every pick and ban changes a team's risk profile. Estimate the probability of winning, and of the smaller objectives (First Blood, First Tower, Void Grubs, Dragons, Baron), by champion, player and composition, alone and combined.
 
