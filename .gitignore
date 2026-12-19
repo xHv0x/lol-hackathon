@@ -1,0 +1,50 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.*
+credentials*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Editors and local tool settings
+.idea/
+.vscode/
+.claude/settings.local.json
+
+# Logs and OS files
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# GRID hackathon data: license forbids committing it or anything derived from it
+# (keep the data repo outside this project, at ../stl-hackathon-2026-grid-starter)
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+data/
+derived/
+cache/
+*.parquet
+*.feather
+*.db
+*.sqlite
+*.duckdb
+*.pkl
+*.joblib

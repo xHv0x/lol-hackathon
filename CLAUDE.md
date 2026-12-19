@@ -1,0 +1,81 @@
+# CLAUDE.md
+
+Context for Claude sessions working in this repo. Read it at the start of every session. Keep it current: when a decision is made or a fact changes, update this file (and `docs/IDEAS.md` for ideas). This repo is meant to be public, so never put secrets, codes or personal details here.
+
+Last updated: 2026-12-19.
+
+## What this is
+
+An entry to the **Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026** on Devpost, **Category 2 (League of Legends): Macro Scouting & Draft Management**.
+
+- Devpost: https://cloud9.devpost.com/ · Rules: https://cloud9.devpost.com/rules · Submission specifics: https://cloud9.devpost.com/details/submission-specifics
+- **Deadline: January 12, 2027, 11:00 am Pacific Time.** Judging Jan 27 – Feb 3, 2027.
+- **Audience: Cloud9's LoL coaches.** Frame everything as decision support for the draft, never as betting odds.
+
+## Current status
+
+- **Phase: exploring and designing the idea. No project code exists yet.** Don't start writing project code unless the owner asks for it.
+- Repo: public on GitHub as `lol-hackathon` (first push 2026-12-19).
+- GRID data: **not downloaded yet** (see "Data" below for where it goes).
+
+## The idea (summary; full notes in `docs/IDEAS.md`)
+
+**Draft as risk pricing.** Every pick and ban changes a team's risk profile. Estimate the probability of winning, and of the smaller objectives (First Blood, First Tower, Void Grubs, Dragons, Baron), by champion, player and composition, alone and combined.
+
+- "Risk" doesn't mean the variance p(1−p). It means: **uncertainty about p** (show ranges), **when in the game the risk sits** (win probability over game time), **how outcomes move together** (objectives vs. win), and with Fearless Draft, **risk carried across a series**.
+- Model direction (tentative): a Bayesian model with partial pooling. Terms: a champion baseline, player and player-on-champion adjustments, and a few pairwise synergy/counter terms. **Every prediction must carry a breakdown of what contributed to it.**
+- Demo: a draft board that updates the risk profile live after each pick or ban.
+- AI layer ("cherry on top"): **the model calculates; the AI only explains.** Rule-based one-liners come first and work offline; an LLM improves the wording and answers follow-ups. A second direction, words in and picks out, uses a local open-weight embedding model for precedent search over past drafts (numpy/FAISS, no database).
+- History: on 2026-12-09 these other directions were considered: a Fearless series planner, an opponent scouting report generator, a draft-tree stress tester, and a pure CVaR pick recommender. On 2026-12-18 the owner chose risk pricing, which takes in the Fearless angle.
+
+## Data: GRID starter repo (hard rules)
+
+Source: https://github.com/cloud9esports/stl-hackathon-2026-grid-starter (read its `README.md`, `AGENTS.md` and `LICENSE.md`). Terms below were checked on 2026-12-19.
+
+**License rules. Breaking them can mean disqualification:**
+- **Never commit or push the data, or any file derived from it**, to this repo or any other, even a private one. That covers `.zst` files, decompressed `.jsonl`, copies of `meta/` or `series.csv`, extracts, caches, databases, and fitted models built from the data. Only small excerpts needed to demonstrate the project are allowed.
+- Use the data **only for this hackathon project, and only during the Hackathon Period** (which includes judging). No commercial use, no betting or wagering, no paid analytics.
+- **AI tools may process the data, but where a tool can opt out of training or retention, the opt-out must be on.** That includes Claude and Junie.
+- Don't train ML models on the data that are made available outside the project or used after the hackathon.
+- The license restricts using Cloud9, GRID, Riot and team names and logos (§7). Read it before putting any branding in the UI.
+- Before every commit, check `git diff --cached --name-only`. Avoid `git add -A` and `git add .`. If data was ever committed, stop and tell the owner; don't push.
+
+**Layout:** clone the data repo **next to** this project, not inside it: `../stl-hackathon-2026-grid-starter`. Code reads the path from the `STL_DATA_DIR` environment variable, with that as the default. For LoL only, use a sparse checkout of `lol` and `meta`. The full repo is about 1.4 GB; uncompressed data is 50–150× larger, so stream the files and don't decompress them all.
+
+**Contents (LoL):** 745 series, 1,741 games. Leagues: LCK, LEC, LTA North/South, LCS, from 2025-01-15 to 2026-10-12. One zstd-compressed JSON Lines file per series in `lol/`, plus `lol/series.csv`. `meta/` holds tournaments, teams, players, characters (champions), games (results, patch, `session_valid`) and rosters. Cloud9 appears as "Cloud9 Kia".
+- Events include: picks and bans in order, kills, items, abilities, level-ups, respawns, towers, inhibitors, dragons by type, Baron, Void Grubs, Herald, and player positions.
+- **Unconfirmed:** wards, and gold/XP over time. Check the raw feed before relying on them.
+- Caveats: 18 LoL series are `valid: false`. Filter on `session_valid`. Series 2885343 has two sessions, and only session 1 is the real result. Event state arrives as partial updates, so merge it and don't treat a missing field as deleted.
+- Fearless isn't flagged. Infer it per series: no champion repeats across games means it was Fearless.
+
+## Hackathon rules that shape the build
+
+- **A JetBrains tool is required:** a JetBrains IDE (PyCharm is installed), JetBrains Air or Junie. Stage 1 of judging is pass/fail on whether these were "reasonably applied", and the submission needs a tooling explanation. **Claude Code doesn't count**, so the actual building has to visibly happen in JetBrains tools. The rules encourage committing `.idea` / `.junie` / `.air` folders.
+- Repo must be **public with an open-source license file** (license not chosen yet).
+- **Judges must be able to test it free of charge until Feb 3, 2027.** Any paid-API AI feature needs to stay up or fall back to the rule-based lines. Never commit keys.
+- Submission: demo video under 3 minutes on YouTube, methodology write-up, tooling explanation, working demo link or build.
+- Judging, equally weighted: technological implementation, design, potential impact, quality of the idea, presentation.
+- Optional $1k bonus, Best AI-Powered Workflow Story (for example an `AI_SHOWCASE.md`). Only JetBrains AI tools count for it.
+- Riot Games developer policies apply.
+
+## Environment
+
+- Windows 11. PyCharm 2026.3.1, DataSpell and JetBrains Toolbox are installed. Git 2.56.1, GitHub CLI 2.106.1.
+- **Python 3.13** is installed, so reading `.zst` needs `pip install zstandard`. Python 3.14+ has `from compression import zstd` built in.
+- Commits use **GitHub's private no-reply email** (set in the repo's local git config). Never switch it to a personal address.
+
+## Working rules for Claude
+
+- **Back numbers with sources.** Don't state figures from memory as fact (such as "draft-only models hit X% accuracy"). Cite a source, say it's unverified, or better, propose measuring it on the GRID data.
+- Default to GRID pro-play data. Don't propose Oracle's Elixir or the Riot API (solo queue) as the main source unless asked.
+- Explain technical steps (Git, setup, tooling) plainly. The owner's strengths are statistics and risk, not software tooling.
+- Keep `docs/IDEAS.md` updated when the owner adds or changes ideas.
+
+## Open items
+
+- [ ] `.gitignore` currently ignores `.idea/`, but the rules encourage committing it. Decide what to commit (shared project files, not personal workspace files).
+- [ ] Choose an open-source license and add `LICENSE`.
+- [ ] Turn on training/retention opt-outs in Claude and JetBrains AI (required by the data license).
+- [ ] Download the GRID data (sparse checkout of `lol` and `meta`) and map what it really contains: wards, gold/XP, position sampling rate, Fearless series.
+- [ ] Measure how much the draft explains: a champions-only model vs. champions + players.
+- [ ] Pick the AI provider for the explanation layer and plan how it stays free for judges.
