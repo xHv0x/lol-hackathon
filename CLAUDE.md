@@ -16,13 +16,13 @@ An entry to the **Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026** on Devpo
 
 - **Phase: exploring and designing the idea. No project code exists yet.** Don't start writing project code unless the owner asks for it.
 - Repo: public on GitHub as `lol-hackathon` (first push 2026-12-19).
-- GRID data: **not downloaded yet** (see "Data" below for where it goes).
+- GRID data: downloaded (sparse `lol` + `meta`) on 2026-12-19 and first examined. Findings in `docs/DATA.md`. A Python venv (`.venv`, ignored) has `zstandard` and `pandas`.
 
 ## The idea (summary; full notes in `docs/IDEAS.md`)
 
 **Draft as risk pricing.** Every pick and ban changes a team's risk profile. Estimate the probability of winning, and of the smaller objectives (First Blood, First Tower, Void Grubs, Dragons, Baron), by champion, player and composition, alone and combined.
 
-- "Risk" doesn't mean the variance p(1−p). It means: **uncertainty about p** (show ranges), **when in the game the risk sits** (win probability over game time), **how outcomes move together** (objectives vs. win), and with Fearless Draft, **risk carried across a series**.
+- "Risk" doesn't mean the variance p(1−p). It means: **uncertainty about p** (show ranges), **when in the game the risk sits** (win probability over game time), **how outcomes move together** (objectives vs. win), **composition resilience** (same p, different ways of losing: p = Σ π_s q_s over early-game scenarios, the central addition as of 2026-12-19), and with Fearless Draft, **risk carried across a series**. Candidate picks are compared on a win-probability vs. scenario-risk frontier, not one score.
 - Model direction (tentative): a Bayesian model with partial pooling. Terms: a champion baseline, player and player-on-champion adjustments, and a few pairwise synergy/counter terms. **Every prediction must carry a breakdown of what contributed to it.**
 - Demo: a draft board that updates the risk profile live after each pick or ban.
 - AI layer ("cherry on top"): **the model calculates; the AI only explains.** Rule-based one-liners come first and work offline; an LLM improves the wording and answers follow-ups. A second direction, words in and picks out, uses a local open-weight embedding model for precedent search over past drafts (numpy/FAISS, no database).
@@ -44,7 +44,7 @@ Source: https://github.com/cloud9esports/stl-hackathon-2026-grid-starter (read i
 
 **Contents (LoL):** 745 series, 1,741 games. Leagues: LCK, LEC, LTA North/South, LCS, from 2025-01-15 to 2026-10-12. One zstd-compressed JSON Lines file per series in `lol/`, plus `lol/series.csv`. `meta/` holds tournaments, teams, players, characters (champions), games (results, patch, `session_valid`) and rosters. Cloud9 appears as "Cloud9 Kia".
 - Events include: picks and bans in order, kills, items, abilities, level-ups, respawns, towers, inhibitors, dragons by type, Baron, Void Grubs, Herald, and player positions.
-- **Unconfirmed:** wards, and gold/XP over time. Check the raw feed before relying on them.
+- Checked 2026-12-19: **no ward events**. Gold/XP are in state snapshots at each event. Player positions appear only with events. All multi-game series are Fearless. Details in `docs/DATA.md`.
 - Caveats: 18 LoL series are `valid: false`. Filter on `session_valid`. Series 2885343 has two sessions, and only session 1 is the real result. Event state arrives as partial updates, so merge it and don't treat a missing field as deleted.
 - Fearless isn't flagged. Infer it per series: no champion repeats across games means it was Fearless.
 
@@ -73,9 +73,11 @@ Source: https://github.com/cloud9esports/stl-hackathon-2026-grid-starter (read i
 
 ## Open items
 
-- [ ] `.gitignore` currently ignores `.idea/`, but the rules encourage committing it. Decide what to commit (shared project files, not personal workspace files).
-- [ ] Choose an open-source license and add `LICENSE`.
-- [ ] Turn on training/retention opt-outs in Claude and JetBrains AI (required by the data license).
-- [ ] Download the GRID data (sparse checkout of `lol` and `meta`) and map what it really contains: wards, gold/XP, position sampling rate, Fearless series.
-- [ ] Measure how much the draft explains: a champions-only model vs. champions + players.
+- [x] `.idea/`: shared project files are no longer ignored (2026-12-19); PyCharm's own `.idea/.gitignore` keeps `workspace.xml` out. Not committed yet. Check `.junie/` / `.air/` the same way when they appear.
+- [x] License: MIT, `LICENSE` added 2026-12-19 (holder: GitHub username). Not committed yet.
+- [ ] Decide on the version-1 scope and timeline suggested in `docs/IDEAS.md` ("Review notes").
+- [ ] Turn on training/retention opt-outs in Claude and JetBrains AI (required by the data license). 2026-12-19: owner unticked a "data sharing" box (likely JetBrains); Claude's own setting still to confirm.
+- [ ] Decide whether `docs/DATA.md` (aggregate counts only) is fine to commit under the data license.
+- [ ] Measure how much the draft explains: context-only vs. + champions vs. + players.
+- [ ] Go/no-go (suggested for week 1): does a draft-specific early-game slope b(D) beat a shared slope on held-out log loss? See `docs/IDEAS.md`.
 - [ ] Pick the AI provider for the explanation layer and plan how it stays free for judges.
