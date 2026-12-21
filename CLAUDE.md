@@ -14,7 +14,7 @@ An entry to the **Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026** on Devpo
 
 ## Current status
 
-- **Now: a one-day v0** (owner's decision, 2026-12-21). A deliberately crude draft board, built by Junie from `docs/V0_BRIEF.md`, to get from nothing to something clickable. It **runs on the owner's computer only**, with no deployment. The engine sits behind one function (`price_draft`) so better models can replace it. The remaining EDA stages and the clock investigation wait until v0 works.
+- **v0 is built** (2026-12-21, by Junie from `docs/V0_BRIEF.md`), on branch `v0`. The owner asked not to merge it into `main` yet, and nothing from it is pushed. It's a crude draft board that **runs on the owner's computer only**: `src/app.py` (Streamlit page) gets everything from `src/pricing_v0.py` (`price_draft`, `list_champions`), so better models can replace the engine without touching the page. Known flaws are listed in the brief. The most visible one: suggestions are nearly the same five champions at every pick, because ratings only add up. Next: choose the first real improvement.
 - **EDA so far.** Stage 0 (feed validation) was built by Junie on 2026-12-19: `src/build_tables.py` (+ tests) writes tables and `derived/data_quality_report.json`, and `notebooks/00_inspect_stage0.ipynb` inspects them. Committed 2026-12-21; Claude hasn't reviewed the code. Findings: G15 is available in all 1,697 valid games (median staleness 2 s). Open: clock regressions in 382 games (gold readings flagged for review), 69 games not draft-eligible, near-universal "ambiguous undo" events, XP/vision checkpoint mismatches, roles not yet inferred. After v0: Junie investigates the clock regressions, then the remaining stages in `docs/METHODOLOGY.md` §19.
 - Claude doesn't write project code; Junie does (see "Working rules").
 - Repo: public on GitHub as `lol-hackathon` (first push 2026-12-19).
@@ -78,7 +78,8 @@ Source: https://github.com/cloud9esports/stl-hackathon-2026-grid-starter (read i
 
 ## Open items
 
-- [ ] Build v0 from `docs/V0_BRIEF.md` (Junie, steps 1 to 4).
+- [x] Build v0 from `docs/V0_BRIEF.md` (Junie, steps 1 to 4). Done 2026-12-21.
+- [ ] Merge `v0` into `main` when the owner says so.
 - [ ] Before any public website: ask the organizers whether a public demo may show statistics calculated from the data. The data repo's `AGENTS.md` says not to put the data, or derived datasets containing it, anywhere outside the user's machine; its README allows aggregate results and charts in the project repo.
 - [x] `.idea/`: shared project files are no longer ignored (2026-12-19); PyCharm's own `.idea/.gitignore` keeps `workspace.xml` out. Not committed yet. Check `.junie/` / `.air/` the same way when they appear.
 - [x] License: MIT, `LICENSE` added 2026-12-19 (holder: GitHub username). Not committed yet.
