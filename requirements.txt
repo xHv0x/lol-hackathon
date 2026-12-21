@@ -3,3 +3,4 @@ pyarrow==26.0.1
 zstandard==0.26.0
 pytest==9.2.0
 matplotlib>=3.9,<4
+streamlit==1.68.0

@@ -8,6 +8,7 @@ from src.pricing_v0 import (
     build_model,
     inv_logit,
     list_champions,
+    load_champion_names,
     load_pick_rows,
     logit,
     price,
@@ -66,6 +67,24 @@ def test_price_uses_brief_formulas_and_sides_are_complementary():
     assert result["red"]["win_when_behind"] == pytest.approx(
         inv_logit(logit(0.25) + 0.5 * model["recovery"]["B"])
     )
+
+
+def test_load_champion_names_includes_bans_and_excludes_ineligible_games(tmp_path):
+    pd.DataFrame(
+        [
+            {"series_id": 1, "session": 1, "game_id": 1, "draft_eligible": True},
+            {"series_id": 1, "session": 1, "game_id": 2, "draft_eligible": False},
+        ]
+    ).to_parquet(tmp_path / "quality_flags.parquet", index=False)
+    pd.DataFrame(
+        [
+            {"series_id": 1, "session": 1, "game_id": 1, "action_type": "pick", "champion_name": "Zed"},
+            {"series_id": 1, "session": 1, "game_id": 1, "action_type": "ban", "champion_name": "Aatrox"},
+            {"series_id": 1, "session": 1, "game_id": 2, "action_type": "ban", "champion_name": "Excluded"},
+        ]
+    ).to_parquet(tmp_path / "draft_actions.parquet", index=False)
+
+    assert load_champion_names(tmp_path) == ["Aatrox", "Zed"]
 
 
 def test_empty_board_returns_base_rates_and_unknown_champion_rates_zero():
@@ -143,3 +162,12 @@ def test_price_draft_works_for_zero_to_five_picks_and_lists_champions():
                 assert 0 < value < 1 and not math.isnan(value)
             for row in result[side]["contributions"]:
                 assert row["games"] > 0
+
+
+@needs_data
+def test_ban_only_champions_are_listed_without_pick_ratings():
+    assert {"Darius", "Graves"} <= set(list_champions())
+
+    contribution = price_draft(["Darius"], [])["blue"]["contributions"][0]
+    assert contribution["games"] == 0
+    assert contribution["win_change"] == pytest.approx(0.0)

@@ -34,8 +34,7 @@ def load_pick_rows(derived_dir=DERIVED_DIR):
     Columns: champion, side, won, behind (behind is NaN if gold at 15 is missing).
     """
     derived_dir = Path(derived_dir)
-    flags = pd.read_parquet(derived_dir / "quality_flags.parquet")
-    eligible = flags.loc[flags["draft_eligible"], GAME_KEY]
+    eligible = _eligible_games(derived_dir)
 
     games = pd.read_parquet(derived_dir / "games.parquet").merge(eligible, on=GAME_KEY)
     games["blue_won"] = games["winner_team_id"] == games["blue_team_id"]
@@ -66,6 +65,22 @@ def load_pick_rows(derived_dir=DERIVED_DIR):
             "behind": behind,
         }
     ).reset_index(drop=True)
+
+
+def _eligible_games(derived_dir):
+    flags = pd.read_parquet(Path(derived_dir) / "quality_flags.parquet")
+    return flags.loc[flags["draft_eligible"], GAME_KEY]
+
+
+def load_champion_names(derived_dir=DERIVED_DIR):
+    """Sorted champion names picked or banned in draft-eligible games."""
+    derived_dir = Path(derived_dir)
+    eligible = _eligible_games(derived_dir)
+    actions = pd.read_parquet(derived_dir / "draft_actions.parquet")
+    actions = actions[actions["action_type"].isin(["pick", "ban"])].merge(
+        eligible, on=GAME_KEY
+    )
+    return sorted(actions["champion_name"].dropna().unique())
 
 
 def _ratings(champions, successes):
@@ -165,8 +180,13 @@ def price(model, blue_picks, red_picks):
 
 
 def list_champions():
-    """All champions picked at least once in the data, sorted by name."""
-    return sorted(_model()["games"])
+    """All champions picked or banned in draft-eligible games, sorted by name."""
+    return _cached_champion_names()
+
+
+@lru_cache(maxsize=1)
+def _cached_champion_names():
+    return load_champion_names()
 
 
 def price_draft(blue_picks, red_picks):
