@@ -2,7 +2,7 @@
 
 Context for Claude sessions working in this repo. Read it at the start of every session. Keep it current: when a decision is made or a fact changes, update this file (and `docs/IDEAS.md` for ideas). This repo is meant to be public, so never put secrets, codes or personal details here.
 
-Last updated: 2026-12-19.
+Last updated: 2026-12-21.
 
 ## What this is
 
@@ -14,7 +14,8 @@ An entry to the **Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026** on Devpo
 
 ## Current status
 
-- **Phase: exploring and designing the idea. No project code exists yet.** Don't start writing project code unless the owner asks for it.
+- **Phase: EDA.** Stage 0 (feed validation) was built by Junie on 2026-12-19: `src/build_tables.py` (+ tests) writes tables and `derived/data_quality_report.json`, and `notebooks/00_inspect_stage0.ipynb` inspects them. Committed 2026-12-21; Claude hasn't reviewed the code. Findings: G15 is available in all 1,697 valid games (median staleness 2 s). Open: clock regressions in 382 games (gold readings flagged for review), 69 games not draft-eligible, near-universal "ambiguous undo" events, XP/vision checkpoint mismatches, roles not yet inferred. Next: Junie investigates the clock regressions, then the remaining stages in `docs/METHODOLOGY.md` §19.
+- Claude doesn't write project code; Junie does (see "Working rules").
 - Repo: public on GitHub as `lol-hackathon` (first push 2026-12-19).
 - GRID data: downloaded (sparse `lol` + `meta`) on 2026-12-19 and first examined. Findings in `docs/DATA.md`. A Python venv (`.venv`, ignored) has `zstandard` and `pandas`.
 
@@ -70,6 +71,7 @@ Source: https://github.com/cloud9esports/stl-hackathon-2026-grid-starter (read i
 
 - **Back numbers with sources.** Don't state figures from memory as fact (such as "draft-only models hit X% accuracy"). Cite a source, say it's unverified, or better, propose measuring it on the GRID data.
 - Default to GRID pro-play data. Don't propose Oracle's Elixir or the Riot API (solo queue) as the main source unless asked.
+- Tool split (2026-12-19): Junie in PyCharm writes and runs the project code (needed for the JetBrains judging requirement); Claude helps with planning, review, methodology and documents. Junie reads `.junie/AGENTS.md`, which restates the data rules. Keep it in step with this file.
 - Explain technical steps (Git, setup, tooling) plainly. The owner's strengths are statistics and risk, not software tooling.
 - Keep `docs/IDEAS.md` updated when the owner adds or changes ideas.
 
