@@ -1,6 +1,7 @@
 import sys
 from pathlib import Path
 
+import pandas as pd
 import streamlit as st
 
 
@@ -9,6 +10,11 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.pricing_v0 import list_champions, price_draft
+
+st.set_page_config(layout="wide")
+
+MIN_SUGGESTION_GAMES = 50
+SUGGESTION_COUNT = 5
 
 
 BLUE_START_ORDER = [
@@ -64,6 +70,41 @@ def _draft_order(starting_side):
     ]
 
 
+def _summary_sentence(side, result):
+    return (
+        f"{side.title()} has a {result['win']:.0%} win chance. "
+        f"It is behind at 15 in {result['behind_15']:.0%} of games "
+        f"and wins {result['win_when_behind']:.0%} of those."
+    )
+
+
+@st.cache_data(show_spinner=False)
+def _suggestions(side, blue_picks, red_picks, unavailable):
+    """Top available champions for the picking side, each priced by calling price_draft."""
+    rows = []
+    for champion in list_champions():
+        if champion in unavailable:
+            continue
+        if side == "blue":
+            priced = price_draft(list(blue_picks) + [champion], list(red_picks))[side]
+        else:
+            priced = price_draft(list(blue_picks), list(red_picks) + [champion])[side]
+        games = priced["contributions"][-1]["games"]
+        if games < MIN_SUGGESTION_GAMES:
+            continue
+        rows.append(
+            {
+                "Champion": champion,
+                "Games": games,
+                "Win chance": priced["win"],
+                "Behind at 15": priced["behind_15"],
+                "Win chance when behind": priced["win_when_behind"],
+            }
+        )
+    rows.sort(key=lambda row: row["Win chance"], reverse=True)
+    return rows[:SUGGESTION_COUNT]
+
+
 if "actions" not in st.session_state:
     st.session_state.actions = []
 
@@ -88,28 +129,54 @@ for (side, action_type), champion in zip(steps, actions):
     else:
         (blue_bans if side == "blue" else red_bans).append(champion)
 
-if len(actions) < len(steps):
-    side, action_type = steps[len(actions)]
-    st.subheader(f"Step {len(actions) + 1}/20: {side.title()} — {action_type}")
-    available_champions = [
-        champion for champion in list_champions() if champion not in set(actions)
-    ]
-    champion = st.selectbox(
-        "Champion",
-        available_champions,
-        index=None,
-        placeholder="Search champions...",
-        key=f"champion_{len(actions)}",
-    )
-    st.button(
-        "Lock in",
-        disabled=champion is None,
-        on_click=_lock_in,
-        args=(len(actions),),
-        key="lock_in",
-    )
-else:
-    st.subheader("Draft complete")
+choose_column, suggest_column = st.columns(2)
+with choose_column:
+    if len(actions) < len(steps):
+        side, action_type = steps[len(actions)]
+        st.subheader(f"Step {len(actions) + 1}/20: {side.title()} — {action_type}")
+        available_champions = [
+            champion for champion in list_champions() if champion not in set(actions)
+        ]
+        champion = st.selectbox(
+            "Champion",
+            available_champions,
+            index=None,
+            placeholder="Search champions...",
+            key=f"champion_{len(actions)}",
+        )
+        st.button(
+            "Lock in",
+            disabled=champion is None,
+            on_click=_lock_in,
+            args=(len(actions),),
+            key="lock_in",
+        )
+    else:
+        st.subheader("Draft complete")
+
+with suggest_column:
+    if len(actions) < len(steps) and action_type == "pick":
+        st.subheader(f"Suggestions for {side.title()}")
+        suggestions = _suggestions(
+            side, tuple(blue_picks), tuple(red_picks), tuple(actions)
+        )
+        if suggestions:
+            st.dataframe(
+                pd.DataFrame(suggestions),
+                hide_index=True,
+                width="stretch",
+                column_config={
+                    "Win chance": st.column_config.NumberColumn(format="percent"),
+                    "Behind at 15": st.column_config.NumberColumn(format="percent"),
+                    "Win chance when behind": st.column_config.NumberColumn(format="percent"),
+                },
+            )
+            st.caption(
+                f"Top {SUGGESTION_COUNT} available champions by win chance for {side.title()} "
+                f"(champions with fewer than {MIN_SUGGESTION_GAMES} games are skipped)."
+            )
+        else:
+            st.write("No available champion has enough games to suggest.")
 
 blue_result, red_result = st.columns(2)
 results = price_draft(blue_picks, red_picks)
@@ -121,9 +188,34 @@ for column, side, bans, picks in (
         st.subheader(f"{side.title()} side")
         st.write("Bans: " + (", ".join(bans) if bans else "—"))
         st.write("Picks: " + (", ".join(picks) if picks else "—"))
-        st.metric("Win chance", f"{results[side]['win']:.1%}")
-        st.metric("Behind at 15", f"{results[side]['behind_15']:.1%}")
-        st.metric("Win chance when behind", f"{results[side]['win_when_behind']:.1%}")
+        win_column, behind_column, recovery_column = st.columns(3)
+        win_column.metric("Win chance", f"{results[side]['win']:.1%}")
+        behind_column.metric("Behind at 15", f"{results[side]['behind_15']:.1%}")
+        recovery_column.metric(
+            "Win chance when behind", f"{results[side]['win_when_behind']:.1%}"
+        )
+        st.write(_summary_sentence(side, results[side]))
+        st.caption("What each pick added")
+        if results[side]["contributions"]:
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "Champion": row["champion"],
+                            "Games": row["games"],
+                            "Change in win chance (pp)": round(row["win_change"] * 100, 1),
+                        }
+                        for row in results[side]["contributions"]
+                    ]
+                ),
+                hide_index=True,
+                width="stretch",
+                column_config={
+                    "Change in win chance (pp)": st.column_config.NumberColumn(format="%+.1f"),
+                },
+            )
+        else:
+            st.write("No picks yet.")
 
 undo_column, reset_column = st.columns(2)
 undo_column.button("Undo", disabled=not actions, on_click=_undo, key="undo")
