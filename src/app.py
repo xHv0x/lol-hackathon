@@ -98,7 +98,7 @@ def _suggestions(side, blue_picks, red_picks, unavailable):
                 "Games": games,
                 "Win chance": priced["win"],
                 "Behind at 15": priced["behind_15"],
-                "Win chance when behind": priced["win_when_behind"],
+                "Win when behind": priced["win_when_behind"],
             }
         )
     rows.sort(key=lambda row: row["Win chance"], reverse=True)
@@ -128,6 +128,23 @@ for (side, action_type), champion in zip(steps, actions):
         (blue_picks if side == "blue" else red_picks).append(champion)
     else:
         (blue_bans if side == "blue" else red_bans).append(champion)
+
+results = price_draft(blue_picks, red_picks)
+blue_result, red_result = st.columns(2)
+for column, side, bans, picks in (
+    (blue_result, "blue", blue_bans, blue_picks),
+    (red_result, "red", red_bans, red_picks),
+):
+    with column:
+        st.subheader(f"{side.title()} side")
+        st.write("Bans: " + (", ".join(bans) if bans else "—"))
+        st.write("Picks: " + (", ".join(picks) if picks else "—"))
+        win_column, behind_column, recovery_column = st.columns(3)
+        win_column.metric("Win chance", f"{results[side]['win']:.1%}")
+        behind_column.metric("Behind at 15", f"{results[side]['behind_15']:.1%}")
+        recovery_column.metric(
+            "Win when behind", f"{results[side]['win_when_behind']:.1%}"
+        )
 
 choose_column, suggest_column = st.columns(2)
 with choose_column:
@@ -161,14 +178,17 @@ with suggest_column:
             side, tuple(blue_picks), tuple(red_picks), tuple(actions)
         )
         if suggestions:
+            suggestions_table = pd.DataFrame(suggestions)
+            for percent_column in ("Win chance", "Behind at 15", "Win when behind"):
+                suggestions_table[percent_column] = suggestions_table[percent_column] * 100
             st.dataframe(
-                pd.DataFrame(suggestions),
+                suggestions_table,
                 hide_index=True,
                 width="stretch",
                 column_config={
-                    "Win chance": st.column_config.NumberColumn(format="percent"),
-                    "Behind at 15": st.column_config.NumberColumn(format="percent"),
-                    "Win chance when behind": st.column_config.NumberColumn(format="percent"),
+                    "Win chance": st.column_config.NumberColumn(format="%.1f%%"),
+                    "Behind at 15": st.column_config.NumberColumn(format="%.1f%%"),
+                    "Win when behind": st.column_config.NumberColumn(format="%.1f%%"),
                 },
             )
             st.caption(
@@ -178,22 +198,9 @@ with suggest_column:
         else:
             st.write("No available champion has enough games to suggest.")
 
-blue_result, red_result = st.columns(2)
-results = price_draft(blue_picks, red_picks)
-for column, side, bans, picks in (
-    (blue_result, "blue", blue_bans, blue_picks),
-    (red_result, "red", red_bans, red_picks),
-):
+explain_blue, explain_red = st.columns(2)
+for column, side in ((explain_blue, "blue"), (explain_red, "red")):
     with column:
-        st.subheader(f"{side.title()} side")
-        st.write("Bans: " + (", ".join(bans) if bans else "—"))
-        st.write("Picks: " + (", ".join(picks) if picks else "—"))
-        win_column, behind_column, recovery_column = st.columns(3)
-        win_column.metric("Win chance", f"{results[side]['win']:.1%}")
-        behind_column.metric("Behind at 15", f"{results[side]['behind_15']:.1%}")
-        recovery_column.metric(
-            "Win chance when behind", f"{results[side]['win_when_behind']:.1%}"
-        )
         st.write(_summary_sentence(side, results[side]))
         st.caption("What each pick added")
         if results[side]["contributions"]:

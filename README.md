@@ -48,3 +48,14 @@ To run the tests using synthetic data only, use:
 ```powershell
 .\.venv\Scripts\python.exe -m pytest src\test_build_tables.py -q --basetemp=derived\test_tmp
 ```
+
+## Run the v0 board
+
+The v0 board is a deliberately crude draft page that runs on this computer only. It reads
+the tables in `derived/`, so run Stage 0 first. In the PyCharm Terminal:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run src\app.py
+```
+
+Then open the address it prints (`http://localhost:8501`) in a browser.
