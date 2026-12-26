@@ -29,6 +29,7 @@ TEAM_STATE_KEYS = set(TEAM_FIELDS) | {"id", "side", "won", "name", "players"}
 PLAYER_STATE_KEYS = {"id", "totalMoneyEarned", "kills", "character"}
 GAME_STATE_KEYS = {"id", "clock", "started", "finished", "sequenceNumber", "teams"}
 SERIES_STATE_KEYS = {"id", "format", "valid", "games"}
+CLOCK_SPIKE_JUMP_SECONDS = 3600
 
 
 def _merge_into(original, update):
@@ -139,6 +140,8 @@ def _signature(record, action=None):
 def _prepare_session(records):
     """Attach drafts to starts and match reversals within one feed session."""
     history = defaultdict(list)
+    pending_history = defaultdict(list)
+    rolled_back_drafts = defaultdict(list)
     pending = []
     current_game = None
     start_drafts = {}
@@ -150,21 +153,47 @@ def _prepare_session(records):
             diagnostics["event_type_violations"] += 1
         action = record["action"] or ""
         if action.startswith("!"):
-            matches = history[_signature(record, action[1:])]
+            base_action = action[1:]
+            sig = _signature(record, base_action)
+            is_draft = record["actor_type"] == "team" and base_action in {"picked", "banned"}
+            is_game_start = (
+                record["actor_type"] == "series"
+                and base_action == "started"
+                and record["target_type"] == "game"
+            )
+            if is_draft:
+                p_matches = pending_history[sig]
+                while p_matches and not records[p_matches[-1]]["active"]:
+                    p_matches.pop()
+                if p_matches:
+                    if len(p_matches) > 1:
+                        diagnostics["ambiguous_undo_events"] += 1
+                        diagnostics["ambiguous_draft_undo_events"] += 1
+                    undone_index = p_matches.pop()
+                    records[undone_index]["active"] = False
+                    record["active"] = False
+                    continue
+                rb_matches = rolled_back_drafts[sig]
+                if rb_matches:
+                    rb_matches.pop()
+                    diagnostics["resolved_post_rollback_draft_undos"] += 1
+                    record["active"] = False
+                    continue
+            matches = history[sig]
             while matches and not records[matches[-1]]["active"]:
                 matches.pop()
             if not matches:
                 diagnostics["unmatched_undo_events"] += 1
-                if record["actor_type"] == "team" and action[1:] in {"picked", "banned"}:
+                if is_draft:
                     diagnostics["unmatched_draft_undo_events"] += 1
-                if record["actor_type"] == "series" and action[1:] == "started" and record["target_type"] == "game":
+                if is_game_start:
                     diagnostics["unmatched_game_start_undo_events"] += 1
             else:
                 if len(matches) > 1:
                     diagnostics["ambiguous_undo_events"] += 1
-                    if record["actor_type"] == "team" and action[1:] in {"picked", "banned"}:
+                    if is_draft:
                         diagnostics["ambiguous_draft_undo_events"] += 1
-                    if record["actor_type"] == "series" and action[1:] == "started" and record["target_type"] == "game":
+                    if is_game_start:
                         diagnostics["ambiguous_game_start_undo_events"] += 1
                 undone_index = matches.pop()
                 undone = records[undone_index]
@@ -173,7 +202,9 @@ def _prepare_session(records):
                     game_id = undone["target_id"]
                     rolled_back.add(game_id)
                     for draft_index in start_drafts.get(undone_index, []):
-                        records[draft_index]["active"] = False
+                        if records[draft_index]["active"]:
+                            records[draft_index]["active"] = False
+                            rolled_back_drafts[_signature(records[draft_index])].append(draft_index)
                     for previous in records[undone_index:index]:
                         if previous["game_id"] == game_id:
                             previous["active"] = False
@@ -181,15 +212,18 @@ def _prepare_session(records):
                         current_game = None
             record["active"] = False
             continue
-        history[_signature(record)].append(index)
+        sig = _signature(record)
+        history[sig].append(index)
         if record["type"] in {"team-picked-character", "team-banned-character"}:
             pending.append(index)
+            pending_history[sig].append(index)
         elif record["type"] == "series-started-game":
             current_game = record["target_id"]
             start_drafts[index] = pending
             for draft_index in pending:
                 records[draft_index]["game_id"] = current_game
             pending = []
+            pending_history.clear()
             record["game_id"] = current_game
         else:
             record["game_id"] = current_game
@@ -400,6 +434,9 @@ def _replay_session(series_id, session, records, game_lookup, roster_lookup):
                 clock = game.get("clock") or {}
                 seconds = clock.get("currentSeconds")
                 if not isinstance(seconds, (int, float)) or isinstance(seconds, bool) or seconds < 0:
+                    continue
+                if key in current_times and (seconds - current_times[key]) > CLOCK_SPIKE_JUMP_SECONDS:
+                    diagnostics["clock_spikes"] += 1
                     continue
                 event_seconds = seconds
                 if key in current_times and seconds < current_times[key]:

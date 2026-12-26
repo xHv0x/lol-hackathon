@@ -32,10 +32,10 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 | ID | Track | Tier | Title | Status | Verdict (one line) |
 |---|---|---|---|---|---|
 | F0 | Groundwork | 1 | Environment check | done | `.venv` (Python 3.13.5) + seaborn/scipy/statsmodels/scikit-learn pinned in `requirements.txt`; PyCharm notebook kernel verified. |
-| F1 | Groundwork | 1 | Vault and folds | done | Keys clean (0 dups/orphans); 1,697 State / 1,628 Draft assigned (9 blocks + 4-group vault); **flag:** LCS vault has 32 Draft games (< 40, D-002). |
+| F1 | Groundwork | 1 | Vault and folds | done | Keys clean (0 dups/orphans); 1,697 State / 1,680 Draft assigned (9 blocks + 4-group vault, unchanged after F3-fix); all 4 groups ≥ 40 Draft vault games (LCS = 43). |
 | F2 | Groundwork | 1 | Realized-role inference | planned | |
-| F3 | Groundwork | 1 | Feed problems: clock regressions, unresolved draft undos | planned | |
-| F4 | Groundwork | 1 | Evaluation harness and benchmarks | done | `metrics.py`, `asof.py`, `benchmarks.py` + 34 tests pass; v0 log loss 0.6856 (tuning, n=444) / 0.6959 (confirmation, n=560), diff vs. blue-side rate -0.0014 [-0.0090, +0.0058]. |
+| F3 | Groundwork | 1 | Feed problems: clock regressions, unresolved draft undos | done | D-009 & D-010 applied: G15 rule kept; draft-undo + >1h clock-spike fixes in `build_tables.py` pass all 5 pre-rebuild checks; Draft 1,628→1,680 (LCS vault 32→43), spike past-end objectives 1,602→0, min-30 staleness >60s 73.2%→0.0%. |
+| F4 | Groundwork | 1 | Evaluation harness and benchmarks | done | `metrics.py`, `asof.py`, `benchmarks.py` + 34 tests pass; post-F3-fix v0 log loss 0.6850 (tuning, n=447) / 0.6947 (confirmation, n=580), diff vs. blue-side rate -0.0027 [-0.0099, +0.0047]. |
 | A0 | EDA | 1 | Data overview notebook (owner-driven) | planned | |
 | A1 | EDA | 1 | Sample support | planned | |
 | A2 | EDA | 1 | G15 as anchor | planned | |

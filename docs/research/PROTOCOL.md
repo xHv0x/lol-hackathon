@@ -7,9 +7,9 @@ Agreed 2026-12-26 (`DECISIONS.md` D-002). Applies to every experiment on the `v0
 | Universe | Rule (from `derived/quality_flags.parquet`) | About | Used for |
 |---|---|---|---|
 | State | `analysis_eligible` | 1,697 | Analyses that don't need a complete draft (G15 curves, trajectories) |
-| Draft | `draft_eligible` | 1,628 | Anything with draft inputs |
+| Draft | `draft_eligible` | 1,628 (1,680 after the D-010 fix) | Anything with draft inputs |
 
-Every result states its universe and its game count. G15 results are reported twice: all games, and without the games where `gold_15_review_required` is true (382 at the time of writing), until experiment F3 settles how to treat them.
+Every result states its universe and its game count. G15 uses all games, flagged ones included (`DECISIONS.md` D-009: F3 found the clock regressions don't change G15). Leaving out the flagged games is a sensitivity check, used where an experiment's plan asks for it.
 
 ## 1a. Level of observation
 

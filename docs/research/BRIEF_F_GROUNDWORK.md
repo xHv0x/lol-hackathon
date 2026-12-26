@@ -100,6 +100,32 @@ Rebuilding the tables after such a fix changes `draft_eligible` but not the vaul
 
 **Done when:** the owner has the options with counts for Part A, and a yes/no on a fix for Part B.
 
+## F3-fix. Apply the draft-undo and clock-spike fixes (owner approved 2026-12-26, `DECISIONS.md` D-010)
+
+The owner chose to keep G15's current rule (D-009) and to fix two bugs in `src/build_tables.py`. One change, one rebuild.
+
+**1. Draft undos.** Move the logic of `prepare_session_proposed` from `src/research/feed_triage.py` into `_prepare_session` in `src/build_tables.py`, with its unit tests added to `src/test_build_tables.py` (genuine unmatched undos and genuine same-draft ambiguities must still be flagged).
+
+**2. Clock spikes.** In 83 games an end-of-game clock spike (the clock jumps to hours or more, then drops back) raises the "highest clock seen" mark, so every later snapshot is ignored. Claude's check: 1,602 objective events have an `effective_clock_seconds` past the end of the game, and 73% of minute-30 gold readings in those games are more than 60 s stale. Change the rule so that a forward jump of more than one hour over the previous reading is treated as a glitch: skip that reading and don't raise the mark. Add tests on made-up clock sequences (a spike then a return to normal; ordinary small backward jumps still handled as before).
+
+**Before rebuilding, compare old and new code on every session** (write the comparison in `research/F3_feed_problems/RESULT.md` under a new "Fix applied" section, aggregates only):
+
+- Games that were already draft-eligible: their 20 draft actions (order, side, type, champion) are **identical** under the new code. Any difference: stop and report.
+- G15 (and G10) unchanged in every game. Any difference: stop and report.
+- The 52 recovered games: draft-eligible, as in F3.
+- The 83 spike games: after the fix, no objective has an `effective_clock_seconds` past the game's end, `effective_clock_seconds` agrees with `clock_seconds` within a few seconds, and minute-30 gold staleness looks like other games'.
+- Nothing else changes in games with no spike and no draft undo (row counts per table, winner, duration).
+
+**Then:**
+
+1. Rebuild the tables (`derived/`) and confirm all Stage 0 tests pass.
+2. Re-run F1's runner. The vault assignment must be **unchanged** (it is defined on the State universe); update the Draft-universe counts in F1's `RESULT.md`.
+3. Re-run F4's runner and update its `RESULT.md` with the new numbers (keep the old ones, marked as superseded).
+4. Update the F3 row in `research/README.md`.
+5. Clear the outputs of `research/F3_feed_problems/F3_feed_problems.ipynb`.
+
+**Done when:** all checks pass, the tables are rebuilt, F1 and F4 are updated, and tests pass. Don't commit.
+
 ## F2. Realized-role inference
 
 **Runner: a notebook** (`research/F2_roles/F2_roles.ipynb`), so the owner can look at the agreement tables before the tables are rebuilt; the logic goes in tested functions.

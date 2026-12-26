@@ -106,7 +106,7 @@ def main() -> None:
     n_draft = int(merged["draft_eligible"].sum())
     print(f"\nTotals: State universe = {n_state} games, Draft universe = {n_draft} games")
     assert n_state == 1697, f"Expected 1697 State games, got {n_state}"
-    assert n_draft == 1628, f"Expected 1628 Draft games, got {n_draft}"
+    assert n_draft == 1680, f"Expected 1680 Draft games, got {n_draft}"
 
     # Vault summary per league group
     windows = get_vault_window_starts(assignment)

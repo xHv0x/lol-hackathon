@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 import zstandard
 
-from src.build_tables import _minute_rows, build_tables, merge_state
+from src.build_tables import _compact_event, _minute_rows, _prepare_session, _replay_session, build_tables, merge_state
 
 
 def _event(
@@ -391,3 +391,139 @@ def test_missing_feed_is_flagged_and_logged(tmp_path):
     assert "game_start_not_observed" in set(exclusions["reason"])
     assert pd.read_parquet(output_dir / "state_grid.parquet").empty
     assert bool(pd.read_parquet(output_dir / "quality_flags.parquet").loc[0, "gold_15_review_required"])
+
+
+def _compact_record(event_type, actor_type, actor_id, action, target_type, target_id, *, actor_side=None):
+    return {
+        "id": f"ev-{event_type}-{target_id}",
+        "type": event_type,
+        "action": action,
+        "actor_type": actor_type,
+        "actor_id": actor_id,
+        "actor_team_id": None,
+        "actor_side": actor_side,
+        "target_type": target_type,
+        "target_id": target_id,
+        "target_name": target_id,
+        "target_state_type": None,
+        "state": None,
+        "delta": None,
+        "full": False,
+        "sequence": 1,
+        "active": True,
+        "game_id": None,
+    }
+
+
+def test_prepare_session_resolves_cross_game_repeat_ban_undo():
+    records = [
+        _compact_record("team-banned-character", "team", "blue", "banned", "character", "Azir", actor_side="blue"),
+        _compact_record("series-started-game", "series", "series-1", "started", "game", "game-1"),
+        _compact_record("team-banned-character", "team", "blue", "banned", "character", "Azir", actor_side="blue"),
+        _compact_record("team-!banned-character", "team", "blue", "!banned", "character", "Azir", actor_side="blue"),
+        _compact_record("team-banned-character", "team", "blue", "banned", "character", "Orianna", actor_side="blue"),
+        _compact_record("series-started-game", "series", "series-1", "started", "game", "game-2"),
+    ]
+
+    diagnostics = _prepare_session(records)
+
+    assert diagnostics["ambiguous_draft_undo_events"] == 0
+    assert diagnostics["unmatched_draft_undo_events"] == 0
+    assert records[0]["active"] is True and records[0]["game_id"] == "game-1"
+    assert records[2]["active"] is False
+    assert records[4]["active"] is True and records[4]["game_id"] == "game-2"
+
+
+def test_prepare_session_resolves_post_rollback_draft_teardown():
+    records = [
+        _compact_record("team-banned-character", "team", "blue", "banned", "character", "Azir", actor_side="blue"),
+        _compact_record("team-picked-character", "team", "blue", "picked", "character", "Ahri", actor_side="blue"),
+        _compact_record("series-started-game", "series", "series-1", "started", "game", "game-1"),
+        _compact_record("series-!started-game", "series", "series-1", "!started", "game", "game-1"),
+        _compact_record("team-!picked-character", "team", "blue", "!picked", "character", "Ahri", actor_side="blue"),
+        _compact_record("team-!banned-character", "team", "blue", "!banned", "character", "Azir", actor_side="blue"),
+        _compact_record("team-banned-character", "team", "blue", "banned", "character", "Orianna", actor_side="blue"),
+        _compact_record("series-started-game", "series", "series-1", "started", "game", "game-1"),
+    ]
+
+    diagnostics = _prepare_session(records)
+
+    assert diagnostics["unmatched_draft_undo_events"] == 0
+    assert diagnostics["ambiguous_draft_undo_events"] == 0
+    assert diagnostics["resolved_post_rollback_draft_undos"] == 2
+    assert records[6]["active"] is True and records[6]["game_id"] == "game-1"
+
+
+def test_prepare_session_still_flags_genuine_unmatched_and_same_draft_ambiguous_undos():
+    unmatched = [
+        _compact_record("team-!banned-character", "team", "blue", "!banned", "character", "Azir"),
+    ]
+    diag_unmatched = _prepare_session(unmatched)
+    assert diag_unmatched["unmatched_draft_undo_events"] == 1
+
+    same_draft_ambiguous = [
+        _compact_record("team-banned-character", "team", "blue", "banned", "character", "Azir"),
+        _compact_record("team-banned-character", "team", "blue", "banned", "character", "Azir"),
+        _compact_record("team-!banned-character", "team", "blue", "!banned", "character", "Azir"),
+    ]
+    diag_ambiguous = _prepare_session(same_draft_ambiguous)
+    assert diag_ambiguous["ambiguous_draft_undo_events"] == 1
+
+
+def test_replay_session_skips_clock_spike_over_one_hour_without_raising_high_water():
+    game_key = ("series-1", "1", "game-1")
+    events = [
+        _game_event("started", "game-1", _series_state("game-1", 0), full_state=True),
+        _game_event("updated", "game-1", _series_state("game-1", 1200)),
+        # Glitch spike: +98,800 seconds (> 3,600s) then return to normal 1210s.
+        _game_event("updated", "game-1", _series_state("game-1", 100000)),
+        _game_event("updated", "game-1", _series_state("game-1", 1210)),
+        _event(
+            "kill-after-spike",
+            "player",
+            "player-blue",
+            "killed",
+            "player",
+            "player-red",
+            actor_state={"id": "player-blue", "teamId": "blue"},
+            series_state=_series_state("game-1", 1500),
+        ),
+        _game_event("updated", "game-1", _series_state("game-1", 1790)),
+        _game_event("ended", "game-1", _series_state("game-1", 1810, finished=True), full_state=True),
+    ]
+    records = [_compact_event(ev, idx) for idx, ev in enumerate(events, start=1)]
+
+    result = _replay_session("series-1", 1, records, {game_key: {}}, {})
+
+    assert result["diagnostics"]["clock_spikes"] == 1
+    assert game_key not in result["clock_regressions"]
+    assert result["durations"][game_key] == 1810
+    kill = result["objectives"][game_key][0]
+    assert kill["clock_seconds"] == 1500
+    assert kill["effective_clock_seconds"] == 1500
+
+    rows = _minute_rows(game_key, result["snapshots"][game_key], result["durations"][game_key], result["objectives"][game_key])
+    blue_30 = next(r for r in rows if r["team_id"] == "blue" and r["minute"] == 30)
+    assert blue_30["gold"] == 1000 + 1790
+    assert blue_30["gold_staleness_seconds"] == 10
+
+
+def test_replay_session_still_flags_ordinary_small_backward_clock_jump():
+    game_key = ("series-1", "1", "game-1")
+    events = [
+        _game_event("started", "game-1", _series_state("game-1", 0), full_state=True),
+        _game_event("updated", "game-1", _series_state("game-1", 910)),
+        _game_event("updated", "game-1", _series_state("game-1", 895)),
+        _game_event("ended", "game-1", _series_state("game-1", 1200, finished=True), full_state=True),
+    ]
+    records = [_compact_event(ev, idx) for idx, ev in enumerate(events, start=1)]
+
+    result = _replay_session("series-1", 1, records, {game_key: {}}, {})
+
+    assert result["diagnostics"]["clock_spikes"] == 0
+    assert result["diagnostics"]["clock_regressions"] == 1
+    assert game_key in result["clock_regressions"]
+    snaps = [s for s in result["snapshots"][game_key] if s["team_id"] == "blue"]
+    # The 895s snapshot keeps high-water effective_seconds = 910
+    assert snaps[2]["seconds"] == 895
+    assert snaps[2]["effective_seconds"] == 910

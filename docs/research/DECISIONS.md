@@ -65,3 +65,17 @@ One entry per method or setup decision. Entries are never edited after the fact;
 - Alternatives considered: enlarge the LCS vault (takes games from LCS's only non-vault data); define the 20% on the Draft universe.
 - Revisit if: F3 can't fix the LCS undo problem and a per-league vault result matters for a decision.
 - Also noted: all tuning folds are 2025 games; non-vault 2026 games are only in confirmation folds. Results should say so.
+
+## D-009. G15 keeps the current rule; flagged games stay in
+- Date: 2026-12-26
+- Decision: Option 1 from F3 Part A. All 382 clock-regression games stay in, with their flag; G15 keeps the current rule. The protocol's "report G15 with and without flagged games" stays as a sensitivity check, not a requirement for every table.
+- Evidence: F3. On all 270 non-vault flagged games the current and alternative rules give identical G15 (max difference 0 gold); only 4 games have a jump near minutes 13–17. Dropping all flagged games would remove 43–47% of LCS and LEC 2026.
+- Alternatives considered: drop the 4 games near minute 15; switch to the raw-clock rule; drop all flagged games.
+- Revisit if: a later horizon (G20 or beyond) turns out to depend on the rule.
+
+## D-010. Fix draft undos and clock spikes in the table pipeline
+- Date: 2026-12-26
+- Decision: change `src/build_tables.py` in one go: (1) the draft-undo fix from F3 Part B (`prepare_session_proposed`); (2) treat a clock jump of more than one hour as a glitch to skip, not as a new high-water mark. Then rebuild the tables once, update F1's Draft-universe counts and re-run F4. Brief: `BRIEF_F_GROUNDWORK.md`, section F3-fix.
+- Evidence: F3 Part B: the fix resolves 52/52 affected games into legal drafts matching the played rosters (Draft universe 1,628 → 1,680; LCS vault 32 → 43, which settles D-008's concern). Claude's check, 2026-12-26: in 83 games an end-of-game clock spike freezes everything after it: 1,602 objective events have an `effective_clock_seconds` past the game's end, and 73% of minute-30 gold readings in those games are more than 60 s stale (0% in other games). G15 and early first objectives are unaffected.
+- Alternatives considered: bundle with F2's rebuild (rejected: F2 should build on fixed tables, and separate changes are easier to check).
+- Revisit if: the regression checks in the brief show any change to games that were already fine.

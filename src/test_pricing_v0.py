@@ -123,18 +123,20 @@ needs_data = pytest.mark.skipif(
 )
 
 
+# Expected values below match the tables rebuilt after D-010 (1,680 draft-eligible games);
+# the original values (1,628 games) are in docs/V0_BRIEF.md.
 @needs_data
-def test_uses_the_1628_draft_eligible_games():
+def test_uses_the_1680_draft_eligible_games():
     picks = load_pick_rows()
-    assert picks["game"].nunique() == 1628
-    assert len(picks) == 1628 * 10
+    assert picks["game"].nunique() == 1680
+    assert len(picks) == 1680 * 10
 
 
 @pytest.mark.parametrize(
     "blue, red, expected",
     [
-        ([], [], {"blue": (0.5233, 0.4650, 0.2987), "red": (0.4767, 0.5350, 0.2987)}),
-        (EXAMPLE_BLUE, EXAMPLE_RED, {"blue": (0.5321, 0.5061, 0.3357), "red": (0.4679, 0.4939, 0.3004)}),
+        ([], [], {"blue": (0.5250, 0.4643, 0.2984), "red": (0.4750, 0.5357, 0.2984)}),
+        (EXAMPLE_BLUE, EXAMPLE_RED, {"blue": (0.5280, 0.5032, 0.3363), "red": (0.4720, 0.4968, 0.3085)}),
     ],
     ids=["empty_board", "example_draft"],
 )
