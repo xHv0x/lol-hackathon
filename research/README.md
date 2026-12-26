@@ -31,6 +31,7 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 
 | ID | Track | Tier | Title | Status | Verdict (one line) |
 |---|---|---|---|---|---|
+| F0 | Groundwork | 1 | Environment check | done | `.venv` (Python 3.13.5) + seaborn/scipy/statsmodels/scikit-learn pinned in `requirements.txt`; PyCharm notebook kernel verified. |
 | F1 | Groundwork | 1 | Vault and folds | planned | |
 | F2 | Groundwork | 1 | Realized-role inference | planned | |
 | F3 | Groundwork | 1 | Clock-regression triage | planned | |
