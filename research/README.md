@@ -35,7 +35,7 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 | F1 | Groundwork | 1 | Vault and folds | done | Keys clean (0 dups/orphans); 1,697 State / 1,628 Draft assigned (9 blocks + 4-group vault); **flag:** LCS vault has 32 Draft games (< 40, D-002). |
 | F2 | Groundwork | 1 | Realized-role inference | planned | |
 | F3 | Groundwork | 1 | Feed problems: clock regressions, unresolved draft undos | planned | |
-| F4 | Groundwork | 1 | Evaluation harness and benchmarks | planned | |
+| F4 | Groundwork | 1 | Evaluation harness and benchmarks | done | `metrics.py`, `asof.py`, `benchmarks.py` + 34 tests pass; v0 log loss 0.6856 (tuning, n=444) / 0.6959 (confirmation, n=560), diff vs. blue-side rate -0.0014 [-0.0090, +0.0058]. |
 | A0 | EDA | 1 | Data overview notebook (owner-driven) | planned | |
 | A1 | EDA | 1 | Sample support | planned | |
 | A2 | EDA | 1 | G15 as anchor | planned | |
