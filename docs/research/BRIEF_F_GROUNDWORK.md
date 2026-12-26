@@ -1,0 +1,96 @@
+# Brief for Junie: research groundwork (F1, F4, F3, F2)
+
+Written 2026-12-26. Branch: **`v0.1`**. Target: all four done by **2026-12-29** (`DECISIONS.md` D-003).
+
+These four items build the ground every experiment stands on: which games are held back, how models are scored, whether the G15 readings can be trusted, and who played which role. They are not hypothesis tests, so this brief stands in for their `PLAN.md`; each still gets a `RESULT.md`.
+
+## How to use this brief (owner)
+
+One Junie request per item, in this order: **F1 → F4 → F3 → F2**. For example:
+
+> Read docs/research/BRIEF_F_GROUNDWORK.md and do F1 only. Then stop and tell me how to check it.
+
+Look at the result before asking for the next one. F3 and F2 may need your judgment at the end; Junie should present options, not decide.
+
+## Rules (Junie)
+
+- Read `.junie/AGENTS.md` and `docs/research/PROTOCOL.md` first. The protocol is binding.
+- Do only the item asked for.
+- Each item gets a folder `research/<ID>_<name>/` with its `RESULT.md` (copy `research/_TEMPLATE/RESULT.md`), and a row update in `research/README.md`. Outputs go to `derived/research/<ID>/`.
+- Committed files hold aggregates only. Lists of game or series IDs stay in `derived/`.
+- Don't change `src/app.py` or `src/pricing_v0.py`. Only F2 may change `src/build_tables.py`.
+- Every function in `src/research/` gets tests in `src/research/test_*.py` that run on small made-up tables, not the real data.
+- Don't commit. The owner reviews first.
+
+---
+
+## F1. Vault and folds
+
+**Build** `src/research/splits.py`, implementing `PROTOCOL.md` §2–4 exactly:
+
+- League groups: LCK, LEC, LCS, LTA (LTA North + LTA South + LTA Cross-Conference).
+- The vault: per group, the latest whole series until at least 20% of the group's State-universe games; ties on the cut date all go in. Window start per group.
+- Development blocks: non-vault games in series-start-date order, consecutive blocks of about 150 games, cut only between dates. Blocks 1–2 training only; scored blocks split into tuning (earlier half) and confirmation (later half; the odd one out goes here).
+- For any scored block or vault group, a function returning its training games (non-vault, series started before the block or window start).
+- Writes the assignment to `derived/research/splits/assignment.parquet` (one row per game: game key, league group, `vault` / `train_only` / `tuning` / `confirmation`, block number).
+
+**Tests** (made-up data): whole series never split; no vault game in any training set; each training set ends before its block starts; the same input always gives the same output; every game assigned exactly once.
+
+**`RESULT.md` reports:** per league group and season, games in the vault and in each block type, for both the State and the Draft universe; each group's window start date; each block's date range and size. Flag any group whose vault has fewer than 40 Draft-universe games (`DECISIONS.md` D-002 says to revisit then).
+
+**Done when:** tests pass and the counts add up to 1,697 (State) and 1,628 (Draft).
+
+## F4. Evaluation harness and benchmarks
+
+**Build:**
+
+- `src/research/metrics.py`: log loss, Brier score, calibration intercept and slope (logistic regression of the outcome on the logit of the prediction), CRPS for a normal prediction and for a set of samples, interval coverage, and a **paired series bootstrap** (resample whole series, 2,000 times, fixed seed) for the difference between two models' per-game scores.
+- `src/research/asof.py`: the start of the as-of feature module. For now one example feature: each champion's pick count and win rate in games from series that started before a cutoff. Include the **future-shuffle test** from `PROTOCOL.md` §5.
+- `src/research/benchmarks.py`, three models that each take a set of training games and predict P(blue wins) for test games:
+  1. constant 50%;
+  2. blue-side win rate in the training games;
+  3. **v0 retrained**: `pricing_v0.build_model` on pick rows from the training games only (filter the output of `pricing_v0.load_pick_rows`), then the blue win chance by the same formula as `price_draft`. Reimplement that formula in `benchmarks.py` if needed; don't edit `pricing_v0.py`.
+- A small harness function: given a model and the fold assignment, train and predict per scored block and return one prediction per game (game key, block, block type, league group, prediction, outcome).
+
+**Tests:** metrics against hand-computed values on tiny examples; the bootstrap never splits a series; the future-shuffle test.
+
+**`RESULT.md` reports:** for the three benchmarks, log loss and Brier on tuning folds and on confirmation folds, pooled and per league group, with game counts; the bootstrap interval for v0 vs. blue-side rate on confirmation folds. Nothing is scored on the vault.
+
+**Done when:** tests pass, and the v0 log loss is in the same range as in `docs/V0_BRIEF.md` (about 0.69). If it is far off, say so and stop.
+
+## F3. Clock-regression triage
+
+382 games have `clock_regression` (and `gold_15_review_required`) set. `build_tables.py` currently ignores snapshots dated before the highest clock time already seen.
+
+**Investigate** (aggregates in the write-up):
+
+1. How big the backward jumps are (seconds), and when in the game they happen. In particular, how many fall between minute 13 and 17, where they could affect G15.
+2. Whether flagged games differ from clean ones: league group, season, date, patch, duration, blue win rate, and the G15 distribution.
+3. For flagged games, G15 computed two ways: the current rule, and an alternative (for example, taking the last snapshot whose clock is at or before 15:00 regardless of order). How often and by how much they differ.
+
+**`RESULT.md` gives** the findings and **two or three options** for the owner (for example: keep all with a flag; drop only games whose jumps touch minutes 13–17; apply the alternative rule), each with how many games it keeps. Don't choose; the owner records the choice in `DECISIONS.md`.
+
+**Done when:** the owner has the options with counts.
+
+## F2. Realized-role inference
+
+Every role field in the tables is empty. This item fills `participants.realized_role` (TOP, JUNGLE, MID, BOT, SUPPORT) and `role_inference_confidence`. Plausible roles at the pick come later; leave them empty.
+
+**Signals** to combine (check in the feed what is actually available before relying on any):
+
+- the summoner spell Smite, or jungle items, for the jungler;
+- support items for the support;
+- player positions in the first minutes (from events that carry them) for top, mid and bot lane;
+- the player's most common role across their other games;
+- the constraint that each team has exactly one player per role (assign by best total score, for example with the Hungarian algorithm).
+
+**Write-up:**
+
+- How often the signals agree, per role.
+- How many games could not be resolved with confidence, and why.
+- For each player, the share of games in their main role (role swaps show up here).
+- **Champions played in more than one role:** how many champions, what share of picks. This answers D-004's question of whether champion-level analysis is good enough.
+
+**Tests:** on made-up games, the assignment always gives one player per role per team; a clear jungler (Smite) and support (support item) are found.
+
+**Done when:** at least 95% of Draft-universe games have all ten roles assigned, or the write-up explains why not. Rebuild the tables with the updated `build_tables.py` and confirm the Stage 0 tests still pass.

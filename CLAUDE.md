@@ -2,7 +2,7 @@
 
 Context for Claude sessions working in this repo. Read it at the start of every session. Keep it current: when a decision is made or a fact changes, update this file (and `docs/IDEAS.md` for ideas). This repo is meant to be public, so never put secrets, codes or personal details here.
 
-Last updated: 2026-12-21.
+Last updated: 2026-12-26.
 
 ## What this is
 
@@ -14,8 +14,10 @@ An entry to the **Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026** on Devpo
 
 ## Current status
 
-- **v0 is built** (2026-12-21, by Junie from `docs/V0_BRIEF.md`), on branch `v0`. The owner asked not to merge it into `main` yet. The branch is on GitHub by itself (pushed 2026-12-21), code only: the board needs the local `derived/` tables to run. It's a crude draft board that **runs on the owner's computer only**: `src/app.py` (Streamlit page) gets everything from `src/pricing_v0.py` (`price_draft`, `list_champions`), so better models can replace the engine without touching the page. Known flaws are listed in the brief. The most visible one: suggestions are nearly the same five champions at every pick, because ratings only add up. Next: choose the first real improvement.
-- **EDA so far.** Stage 0 (feed validation) was built by Junie on 2026-12-19: `src/build_tables.py` (+ tests) writes tables and `derived/data_quality_report.json`, and `notebooks/00_inspect_stage0.ipynb` inspects them. Committed 2026-12-21; Claude hasn't reviewed the code. Findings: G15 is available in all 1,697 valid games (median staleness 2 s). Open: clock regressions in 382 games (gold readings flagged for review), 69 games not draft-eligible, near-universal "ambiguous undo" events, XP/vision checkpoint mismatches, roles not yet inferred. After v0: Junie investigates the clock regressions, then the remaining stages in `docs/METHODOLOGY.md` §19.
+- **Research phase, branch `v0.1`** (since 2026-12-26). The owner considers v0 finished. `v0.1` was created from `v0` for data exploration, statistical experiments and the pricing engine only. Goal: test whether the data supports the hypotheses and let findings shape the model; not to implement the whole methodology. Agreed setup, all in `docs/research/`: `RESEARCH_PLAN.md` (experiments F1–F4, tracks A EDA / B models / C risk, tiers), `PROTOCOL.md` (binding evaluation rules: per-league-group vault, rolling folds split into tuning and confirmation, as-of features), `DECISIONS.md` (D-001…), `FINDINGS.md`. Experiment index and templates: `research/`. Scope: Tier 1, research ends around 2027-01-04. G15 is the reference point, not the settled risk indicator (D-006). Next: Junie runs `docs/research/BRIEF_F_GROUNDWORK.md` (F1 → F4 → F3 → F2).
+- **Two facts found 2026-12-26 that shape everything:** (1) leagues and seasons barely overlap: LCK and LTA end in 2025, LCS exists only in 2026, LEC spans both; (2) every role field in the Stage 0 tables is empty.
+- **v0 is frozen** as the prototype and benchmark: branch `v0` (on GitHub, unmerged into `main`) and local tag `v0-benchmark` (commit 3036e21; not pushed). Built 2026-12-21 by Junie from `docs/V0_BRIEF.md`. Crude Streamlit board, **runs on the owner's computer only**: `src/app.py` gets everything from `src/pricing_v0.py` (`price_draft`, `list_champions`), so a better engine can replace it without touching the page. Known flaws are in the brief.
+- **EDA so far.** Stage 0 (feed validation) was built by Junie on 2026-12-19: `src/build_tables.py` (+ tests) writes tables and `derived/data_quality_report.json`, and `notebooks/00_inspect_stage0.ipynb` inspects them. Committed 2026-12-21; Claude hasn't reviewed the code. Findings: G15 is available in all 1,697 valid games (median staleness 2 s). Open: clock regressions in 382 games (gold readings flagged for review), 69 games not draft-eligible, near-universal "ambiguous undo" events, XP/vision checkpoint mismatches, roles not yet inferred. The clock regressions are now experiment F3; the stage order in `docs/METHODOLOGY.md` §19 is replaced by the experiment order in `docs/research/RESEARCH_PLAN.md`.
 - Claude doesn't write project code; Junie does (see "Working rules").
 - Repo: public on GitHub as `lol-hackathon` (first push 2026-12-19).
 - GRID data: downloaded (sparse `lol` + `meta`) on 2026-12-19 and first examined. Findings in `docs/DATA.md`. A Python venv (`.venv`, ignored) has `zstandard` and `pandas`.
@@ -37,7 +39,7 @@ An entry to the **Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026** on Devpo
 Source: https://github.com/cloud9esports/stl-hackathon-2026-grid-starter (read its `README.md`, `AGENTS.md` and `LICENSE.md`). Terms below were checked on 2026-12-19.
 
 **License rules. Breaking them can mean disqualification:**
-- **Never commit or push the data, or any file derived from it**, to this repo or any other, even a private one. That covers `.zst` files, decompressed `.jsonl`, copies of `meta/` or `series.csv`, extracts, caches, databases, and fitted models built from the data. Only small excerpts needed to demonstrate the project are allowed.
+- **Never commit or push the data, or any file derived from it**, to this repo or any other, even a private one. That covers `.zst` files, decompressed `.jsonl`, copies of `meta/` or `series.csv`, extracts, caches, databases, split ID lists, and fitted models built from the data. Only small excerpts needed to demonstrate the project are allowed. **Aggregate results and charts may be committed** (owner decision 2026-12-26, `docs/research/DECISIONS.md` D-005).
 - Use the data **only for this hackathon project, and only during the Hackathon Period** (which includes judging). No commercial use, no betting or wagering, no paid analytics.
 - **AI tools may process the data, but where a tool can opt out of training or retention, the opt-out must be on.** That includes Claude and Junie.
 - Don't train ML models on the data that are made available outside the project or used after the hackathon.
@@ -80,12 +82,15 @@ Source: https://github.com/cloud9esports/stl-hackathon-2026-grid-starter (read i
 
 - [x] Build v0 from `docs/V0_BRIEF.md` (Junie, steps 1 to 4). Done 2026-12-21.
 - [ ] Merge `v0` into `main` when the owner says so.
+- [x] Research setup for `v0.1` agreed (2026-12-26): plan, protocol, decision log, experiment index.
+- [ ] Junie: groundwork F1–F4 (`docs/research/BRIEF_F_GROUNDWORK.md`). Target: done by 2026-12-29 (D-003).
+- [ ] Push the `v0-benchmark` tag to GitHub if the owner wants it there.
 - [ ] Before any public website: ask the organizers whether a public demo may show statistics calculated from the data. The data repo's `AGENTS.md` says not to put the data, or derived datasets containing it, anywhere outside the user's machine; its README allows aggregate results and charts in the project repo.
 - [x] `.idea/`: shared project files are no longer ignored (2026-12-19); PyCharm's own `.idea/.gitignore` keeps `workspace.xml` out. Not committed yet. Check `.junie/` / `.air/` the same way when they appear.
 - [x] License: MIT, `LICENSE` added 2026-12-19 (holder: GitHub username). Not committed yet.
 - [ ] Decide on the version-1 scope and timeline suggested in `docs/IDEAS.md` ("Review notes").
 - [ ] Turn on training/retention opt-outs in Claude and JetBrains AI (required by the data license). 2026-12-19: owner unticked a "data sharing" box (likely JetBrains); Claude's own setting still to confirm.
-- [ ] Decide whether `docs/DATA.md` (aggregate counts only) is fine to commit under the data license.
-- [ ] Measure how much the draft explains: context-only vs. + champions vs. + players.
-- [ ] Go/no-go (suggested for week 1): does a draft-specific early-game slope b(D) beat a shared slope on held-out log loss? See `docs/IDEAS.md`.
+- [x] `docs/DATA.md` (aggregate counts only) may be committed: covered by D-005. Not committed yet.
+- [ ] Measure how much the draft explains: experiment B1.
+- [ ] Go/no-go tests: B4 (does the draft predict the early game? exposure) and B5 (draft-specific slope b(D) vs. shared slope; recovery), preceded by the C0 power check.
 - [ ] Pick the AI provider for the explanation layer and plan how it stays free for judges.

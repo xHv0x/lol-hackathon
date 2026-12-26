@@ -4,7 +4,9 @@ A hackathon project: a League of Legends draft tool that treats each pick as a r
 
 ## Read first
 
-- [ ] Read `CLAUDE.md` (project context, rules, status) and `docs/METHODOLOGY.md` (the analysis plan, with the stage-by-stage EDA order in §19) before starting a task.
+- [ ] Read `CLAUDE.md` (project context, rules, status) before starting a task.
+- [ ] Research work happens on branch `v0.1`. Read `docs/research/PROTOCOL.md` (binding evaluation rules) and `research/README.md` (how experiments are run and recorded). `docs/research/RESEARCH_PLAN.md` lists the experiments; `docs/METHODOLOGY.md` is background, and its §19 stage order no longer applies.
+- [ ] Never switch to or change branch `v0` or tag `v0-benchmark`: v0 is frozen as the benchmark.
 - [ ] The owner is an economist and statistician who is new to programming. Explain each step in plain words, and say what to click or run in PyCharm.
 - [ ] Don't commit or push anything until the owner has reviewed it.
 
@@ -17,6 +19,7 @@ The data is the GRID esports dataset, licensed only for this hackathon.
 - Write all generated tables and files to `derived/`, which git ignores.
 - Stream the compressed `.zst` files line by line. Never decompress them all at once; uncompressed they are 50 to 150 times larger.
 - Notebooks: show only aggregates (counts, rates, charts), never raw rows. Clear outputs before any commit.
+- Aggregate results and charts may be committed (in `RESULT.md`, `FINDINGS.md`). Rows, extracts, lists of series or game IDs, and fitted models may not; they go in `derived/`.
 - Before every commit, run `git diff --cached --name-only` and check the list. Never use `git add -A` or `git add .`.
 - No commercial or betting use.
 
@@ -33,10 +36,13 @@ The data is the GRID esports dataset, licensed only for this hackathon.
 ## Environment
 
 - Windows, PyCharm, Python 3.13 in `.venv` (has `zstandard` and `pandas`; add packages to it as needed).
-- Pipeline code goes in `src/`, exploration notebooks in `notebooks/` (`01_...`, `02_...`, numbered by EDA stage).
+- Pipeline code goes in `src/`. Shared research code (splits, as-of features, metrics, benchmarks) goes in `src/research/`. Each experiment's code and write-up go in its own folder `research/<ID>_<name>/`, its outputs in `derived/research/<ID>/`.
+- Games are assigned to the vault and folds only by `src/research/splits.py`. Pregame features only come from `src/research/asof.py`. Don't score anything on the vault.
+- Don't change `src/app.py` or `src/pricing_v0.py`; research code may import from `pricing_v0.py` but not edit it.
 
 ## Working style
 
 - Small, targeted changes. If something is unclear, ask before assuming.
 - Report every number with the count of games behind it.
+- Write an experiment's `PLAN.md` and stop for the owner's review before running it. Record null and failed results the same way as successes.
 - Don't state figures from memory as fact. Measure them on the data or say they're unverified.
