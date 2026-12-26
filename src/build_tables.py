@@ -232,7 +232,7 @@ def _prepare_session(records):
     return diagnostics
 
 
-def _sessions(path):
+def _sessions(path, *, envelope_hook=None):
     session = 0
     records = []
     previous_sequence = None
@@ -250,6 +250,8 @@ def _sessions(path):
         elif session == 0:
             session = 1
             diagnostics["missing_feed_start"] += 1
+        if envelope_hook is not None:
+            envelope_hook(session, events)
         if sequence is not None and previous_sequence is not None and sequence <= previous_sequence:
             diagnostics["sequence_order_violations"] += 1
         if sequence is not None:
@@ -554,6 +556,13 @@ def build_tables(data_dir=None, output_dir=OUTPUT_DIR, series_limit=None):
             }
         )
 
+    from src.research.roles import RoleSignalAccumulator, infer_all_roles
+
+    valid_keys_by_series = defaultdict(lambda: defaultdict(set))
+    for key in game_lookup:
+        valid_keys_by_series[key[0]][key[1]].add(key[2])
+    role_accumulator = RoleSignalAccumulator(valid_keys_by_series)
+
     all_actions, all_objectives, grid_rows = [], [], []
     game_results, feed_diagnostics = {}, []
     series_ids = sorted({key[0] for key in game_lookup})
@@ -566,7 +575,8 @@ def build_tables(data_dir=None, output_dir=OUTPUT_DIR, series_limit=None):
         if not feed_path.is_file():
             feed_diagnostics.append({"series_id": series_id, "session": None, "issue": "missing_feed", "count": 1})
             continue
-        for session, records, session_diagnostics in _sessions(feed_path):
+        hook = lambda sess, evs, sid=series_id: role_accumulator.process_events(sid, str(sess), evs)
+        for session, records, session_diagnostics in _sessions(feed_path, envelope_hook=hook):
             keys_in_session = {key for key in game_lookup if key[0] == series_id and key[1] == str(session)}
             if not keys_in_session:
                 continue
@@ -642,6 +652,43 @@ def build_tables(data_dir=None, output_dir=OUTPUT_DIR, series_limit=None):
             }
         )
     games = pd.DataFrame(game_rows)
+    participant_columns = ["series_id", "session", "game_id", "team_id", "side", "player_id", "champion_id", "realized_role", "role_inference_confidence", "participation_status"]
+    role_by_player = {}
+    team_lane_swap = {}
+    if not games.empty and roster_rows:
+        participants_df = _dataframe(roster_rows, participant_columns)
+        role_signals = role_accumulator.to_dataframe(participants_df)
+        inferred_roles = infer_all_roles(role_signals)
+        for row in inferred_roles.itertuples(index=False):
+            role_val = row.realized_role if pd.notna(row.realized_role) else None
+            conf_val = float(row.role_inference_confidence) if pd.notna(row.role_inference_confidence) else None
+            role_by_player[(str(row.series_id), str(row.session), str(row.game_id), str(row.player_id))] = (role_val, conf_val)
+            if role_val is not None:
+                tkey = (str(row.series_id), str(row.session), str(row.game_id), str(row.team_id))
+                team_lane_swap[tkey] = team_lane_swap.get(tkey, False) or bool(row.lane_swap)
+
+    for participant in roster_rows:
+        pkey = (str(participant["series_id"]), str(participant["session"]), str(participant["game_id"]), str(participant["player_id"]))
+        role_info = role_by_player.get(pkey)
+        if role_info is not None:
+            participant["realized_role"] = role_info[0]
+            participant["role_inference_confidence"] = role_info[1]
+
+    for action in all_actions:
+        if action["action_type"] == "pick" and action.get("player_id") is not None:
+            pkey = (str(action["series_id"]), str(action["session"]), str(action["game_id"]), str(action["player_id"]))
+            role_info = role_by_player.get(pkey)
+            if role_info is not None:
+                action["realized_role"] = role_info[0]
+
+    for game_row in game_rows:
+        gkey = (str(game_row["series_id"]), str(game_row["session"]), str(game_row["game_id"]))
+        blue_tid = game_row.get("blue_team_id")
+        red_tid = game_row.get("red_team_id")
+        game_row["blue_lane_swap"] = team_lane_swap.get((*gkey, str(blue_tid))) if blue_tid is not None else None
+        game_row["red_lane_swap"] = team_lane_swap.get((*gkey, str(red_tid))) if red_tid is not None else None
+
+    games = pd.DataFrame(game_rows)
     actions_df = pd.DataFrame(all_actions)
     grid_df = pd.DataFrame(grid_rows)
     _write_outputs(output_dir, games, actions_df, roster_rows, all_objectives, grid_df, exclusions, feed_diagnostics, game_results)
@@ -670,7 +717,7 @@ def _summary_staleness(games, grid, horizon):
 
 
 def _write_outputs(output_dir, games, actions, rosters, objectives, grid, exclusions, diagnostics, results):
-    game_columns = ["series_id", "session", "game_id", "game_number", "league", "split", "date", "patch", "season", "rule_regime", "blue_team_id", "red_team_id", "winner_team_id", "feed_winner_team_id", "winner_matches_metadata", "duration_seconds", "series_format", "session_valid", "feed_game_observed", "clock_regression", "checkpoint_gold_disagreement", "checkpoint_xp_disagreement", "checkpoint_kills_disagreement", "checkpoint_vision_disagreement", "draft_picks", "draft_bans", "draft_complete", "undo_unresolved", "draft_undo_unresolved", "analysis_eligible"]
+    game_columns = ["series_id", "session", "game_id", "game_number", "league", "split", "date", "patch", "season", "rule_regime", "blue_team_id", "red_team_id", "winner_team_id", "feed_winner_team_id", "winner_matches_metadata", "duration_seconds", "series_format", "session_valid", "feed_game_observed", "clock_regression", "checkpoint_gold_disagreement", "checkpoint_xp_disagreement", "checkpoint_kills_disagreement", "checkpoint_vision_disagreement", "draft_picks", "draft_bans", "draft_complete", "undo_unresolved", "draft_undo_unresolved", "analysis_eligible", "blue_lane_swap", "red_lane_swap"]
     action_columns = ["series_id", "session", "game_id", "order", "phase", "team_id", "side", "action_type", "champion_id", "champion_name", "known_actions_json", "plausible_roles", "flex", "blind", "counter", "realized_role", "player_id"]
     participant_columns = ["series_id", "session", "game_id", "team_id", "side", "player_id", "champion_id", "realized_role", "role_inference_confidence", "participation_status"]
     objective_columns = ["series_id", "session", "game_id", "event_id", "clock_seconds", "effective_clock_seconds", "team_id", "type", "subtype"]
@@ -809,7 +856,7 @@ def _write_outputs(output_dir, games, actions, rosters, objectives, grid, exclus
         "feed_diagnostics": diagnostic_summary,
         "exclusion_games_by_reason": exclusion_summary,
         "limitations": [
-            "Roles, draft phase, and rule regime are not inferred; unavailable fields are null.",
+            "Draft phase and rule regime are not inferred; unavailable fields are null.",
             "Tower counts use player-destroyed-tower events; a game's tower counts are null if any tower event lacks a clock or team.",
             "Gold is totalMoneyEarned, not unspent money; staleness is per field and the reported gold staleness is the worse team reading.",
             "When the clock moves backward, snapshots are not applied before the highest previously observed game time; flagged games need timing review.",

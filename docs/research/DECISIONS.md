@@ -79,3 +79,10 @@ One entry per method or setup decision. Entries are never edited after the fact;
 - Evidence: F3 Part B: the fix resolves 52/52 affected games into legal drafts matching the played rosters (Draft universe 1,628 → 1,680; LCS vault 32 → 43, which settles D-008's concern). Claude's check, 2026-12-26: in 83 games an end-of-game clock spike freezes everything after it: 1,602 objective events have an `effective_clock_seconds` past the game's end, and 73% of minute-30 gold readings in those games are more than 60 s stale (0% in other games). G15 and early first objectives are unaffected.
 - Alternatives considered: bundle with F2's rebuild (rejected: F2 should build on fixed tables, and separate changes are easier to check).
 - Revisit if: the regression checks in the brief show any change to games that were already fine.
+
+## D-011. Roles: champion level first, role terms only for flex champions
+- Date: 2026-12-27
+- Decision: answers D-004. Roles inferred in F2 are written into the Stage 0 tables (`participants.realized_role`, picks in `draft_actions`, `blue_lane_swap` / `red_lane_swap` in `games`). Tier 1 experiments work at the champion level; role-specific terms are added later, and only for the 33 champions that genuinely play more than one role. Realized roles and `lane_swap` are in-game information: never draft-time features.
+- Evidence: F2 (`research/F2_roles/RESULT.md`); Claude's checks of the rebuilt tables, 2026-12-27 (roles identical to the verified F2 output; vault and folds unchanged; game counts and G15 unchanged; 79 tests pass). Flex champions: 15.3% of picks, about 4–5% of picks off-role.
+- Alternatives considered: role-specific terms for every champion from the start (more parameters than the sample supports).
+- Revisit if: a model's errors concentrate on flex picks.

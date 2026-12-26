@@ -335,7 +335,8 @@ def test_build_tables_replays_undo_and_sessions_and_reports_15_minute_staleness(
     assert not bool(flags.loc[0, "kill_events_match_final_team_kills"])
     coverage = pd.read_parquet(output_dir / "coverage_by_game.parquet")
     assert bool(coverage.loc[0, "state_grid.gold"])
-    assert not bool(coverage.loc[0, "participants.realized_role"])
+    assert bool(coverage.loc[0, "participants.realized_role"])
+    assert not bool(coverage.loc[0, "draft_actions.phase"])
 
 
 def test_minute_grid_keeps_per_field_age_and_stops_at_game_end():
@@ -527,3 +528,173 @@ def test_replay_session_still_flags_ordinary_small_backward_clock_jump():
     # The 895s snapshot keeps high-water effective_seconds = 910
     assert snaps[2]["seconds"] == 895
     assert snaps[2]["effective_seconds"] == 910
+
+
+def test_build_tables_populates_roles_and_lane_swap_flags(tmp_path):
+    """End-to-end synthetic check: 5v5 game with blue lane swap and normal red lanes."""
+    data_dir = tmp_path / "data"
+    (data_dir / "meta").mkdir(parents=True)
+    (data_dir / "lol").mkdir(parents=True)
+
+    pd.DataFrame(
+        [
+            {
+                "series_id": "s-roles",
+                "file": "lol/events_s-roles_grid.jsonl.zst",
+                "event": "LCK - Split 1 2025",
+                "scheduled_start": "2025-02-01T10:00:00Z",
+            }
+        ]
+    ).to_csv(data_dir / "lol" / "series.csv", index=False)
+
+    # Five games: g1..g4 normal lanes for both teams (establishes player/champion priors),
+    # g5 blue TOP/BOT swap lanes while red stays normal.
+    game_specs = [("g1", False), ("g2", False), ("g3", False), ("g4", False), ("g5", True)]
+    pd.DataFrame(
+        [
+            {
+                "title": "lol",
+                "series_id": "s-roles",
+                "session": "1",
+                "session_valid": "true",
+                "game_id": gid,
+                "game_number": idx,
+                "started_at": "2025-02-01T10:00:00Z",
+                "patch": "15.2",
+                "team1_id": "blue",
+                "team1_side": "blue",
+                "team2_id": "red",
+                "team2_side": "red",
+                "winner_team_id": "blue",
+            }
+            for idx, (gid, _) in enumerate(game_specs, start=1)
+        ]
+    ).to_csv(data_dir / "meta" / "games.csv", index=False)
+
+    role_specs = [
+        ("TOP", (1800, 13000), [], 110),
+        ("JUNGLE", (4500, 9000), [{"id": "7dfff6bf-3991-31c7-8d03-ac1479e04fc0", "name": "Gustwalker Hatchling"}], 15),
+        ("MID", (7400, 7400), [], 120),
+        ("BOT", (13000, 1800), [], 115),
+        ("SUPPORT", (12800, 2000), [{"id": "8ab7ac32-702d-3c63-8dea-be07300d075e", "name": "World Atlas"}], 18),
+    ]
+    roster_rows = []
+    for gid, _ in game_specs:
+        for side in ("blue", "red"):
+            for r_idx, (role, _, _, _) in enumerate(role_specs):
+                roster_rows.append(
+                    {
+                        "title": "lol",
+                        "series_id": "s-roles",
+                        "session": "1",
+                        "game_id": gid,
+                        "team_id": side,
+                        "side": side,
+                        "player_id": f"{side}-p{r_idx}",
+                        "character_id": f"{side}-champ-{role}",
+                        "participation_status": "active",
+                    }
+                )
+    pd.DataFrame(roster_rows).to_csv(data_dir / "meta" / "rosters.csv", index=False)
+
+    def _players_state(side, swap_tb=False):
+        players = []
+        for r_idx, (role, (px, py), items, cs) in enumerate(role_specs):
+            pos = (px, py)
+            if swap_tb and role == "TOP":
+                pos = (13000, 1800)
+            elif swap_tb and role == "BOT":
+                pos = (1800, 13000)
+            players.append(
+                {
+                    "id": f"{side}-p{r_idx}",
+                    "money": 3000,
+                    "totalMoneyEarned": 3000,
+                    "experiencePoints": 4000,
+                    "kills": 0,
+                    "visionScore": 10,
+                    "position": {"x": pos[0], "y": pos[1]},
+                    "inventory": {"items": items},
+                    "unitKills": [{"unitName": "minion", "count": cs}],
+                }
+            )
+        return players
+
+    def _state(gid, sec, *, swap_blue=False, finished=False):
+        teams = [
+            {
+                "id": "blue", "name": "blue", "side": "blue",
+                "money": 15000, "totalMoneyEarned": 15000, "experiencePoints": 20000,
+                "kills": 0, "structuresDestroyed": 1 if finished else 0, "visionScore": 50,
+                "won": finished, "players": _players_state("blue", swap_tb=swap_blue),
+            },
+            {
+                "id": "red", "name": "red", "side": "red",
+                "money": 15000, "totalMoneyEarned": 15000, "experiencePoints": 20000,
+                "kills": 0, "structuresDestroyed": 0, "visionScore": 50,
+                "won": False, "players": _players_state("red", swap_tb=False),
+            },
+        ]
+        return {
+            "id": "s-roles",
+            "format": "Best of 3",
+            "finished": finished,
+            "valid": True,
+            "teams": [{"id": "blue", "won": finished}, {"id": "red", "won": False}],
+            "games": [
+                {
+                    "id": gid,
+                    "sequenceNumber": 1 if gid == "g1" else 2,
+                    "started": True,
+                    "finished": finished,
+                    "clock": {"id": f"clk-{gid}", "currentSeconds": sec},
+                    "teams": teams,
+                    "draftActions": [],
+                }
+            ],
+        }
+
+    events = [_session_start()]
+    for gid, swap_blue in game_specs:
+        for i in range(5):
+            events.append(_event(f"{gid}-bb-{i}", "team", "blue", "banned", "character", f"ban-b-{i}", actor_state={"id": "blue", "side": "blue"}))
+            events.append(_event(f"{gid}-rb-{i}", "team", "red", "banned", "character", f"ban-r-{i}", actor_state={"id": "red", "side": "red"}))
+        for role, _, _, _ in role_specs:
+            events.append(_event(f"{gid}-bp-{role}", "team", "blue", "picked", "character", f"blue-champ-{role}", actor_state={"id": "blue", "side": "blue"}))
+            events.append(_event(f"{gid}-rp-{role}", "team", "red", "picked", "character", f"red-champ-{role}", actor_state={"id": "red", "side": "red"}))
+        events.append(_event(f"{gid}-start", "series", "s-roles", "started", "game", gid, series_state=_state(gid, 0, swap_blue=swap_blue), full_state=True))
+        for sec in (180, 300, 420, 540, 900):
+            events.append(_event(f"{gid}-u-{sec}", "game", gid, "updated", "game", gid, series_state=_state(gid, sec, swap_blue=swap_blue)))
+        events.append(_event(f"{gid}-end", "series", "s-roles", "ended", "game", gid, series_state=_state(gid, 1200, swap_blue=swap_blue, finished=True), full_state=True))
+    events.append(_session_end())
+
+    payload = "\n".join(json.dumps(_feed_event_envelope(i, [ev])) for i, ev in enumerate(events, start=1)) + "\n"
+    with (data_dir / "lol" / "events_s-roles_grid.jsonl.zst").open("wb") as handle:
+        handle.write(zstandard.ZstdCompressor().compress(payload.encode("utf-8")))
+
+    output_dir = tmp_path / "derived"
+    build_tables(data_dir, output_dir)
+
+    games = pd.read_parquet(output_dir / "games.parquet")
+    parts = pd.read_parquet(output_dir / "participants.parquet")
+    actions = pd.read_parquet(output_dir / "draft_actions.parquet")
+
+    assert parts["realized_role"].notna().all()
+    assert parts["role_inference_confidence"].notna().all()
+    expected_map = {f"{side}-p{i}": role for side in ("blue", "red") for i, (role, _, _, _) in enumerate(role_specs)}
+    for row in parts.itertuples(index=False):
+        assert row.realized_role == expected_map[row.player_id]
+
+    picks = actions.loc[actions["action_type"] == "pick"]
+    bans = actions.loc[actions["action_type"] == "ban"]
+    assert picks["realized_role"].notna().all()
+    assert bans["realized_role"].isna().all()
+    for row in picks.itertuples(index=False):
+        assert row.realized_role == expected_map[row.player_id]
+
+    g1 = games.loc[games["game_id"] == "g1"].iloc[0]
+    g5 = games.loc[games["game_id"] == "g5"].iloc[0]
+    assert bool(g1["blue_lane_swap"]) is False
+    assert bool(g1["red_lane_swap"]) is False
+    assert bool(g5["blue_lane_swap"]) is True
+    assert bool(g5["red_lane_swap"]) is False
