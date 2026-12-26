@@ -1,12 +1,12 @@
-# Brief for Junie: research groundwork (F1, F4, F3, F2)
+# Brief for Junie: research groundwork (F0, F1, F4, F3, F2)
 
-Written 2026-12-26. Branch: **`v0.1`**. Target: all four done by **2026-12-29** (`DECISIONS.md` D-003).
+Written 2026-12-26. Branch: **`v0.1`**. Target: all done by **2026-12-29** (`DECISIONS.md` D-003).
 
-These four items build the ground every experiment stands on: which games are held back, how models are scored, whether the G15 readings can be trusted, and who played which role. They are not hypothesis tests, so this brief stands in for their `PLAN.md`; each still gets a `RESULT.md`.
+These items build the ground every experiment stands on: whether the tools work, which games are held back, how models are scored, whether the G15 readings can be trusted, and who played which role. They are not hypothesis tests, so this brief stands in for their `PLAN.md`; each still gets a `RESULT.md`.
 
 ## How to use this brief (owner)
 
-One Junie request per item, in this order: **F1 → F4 → F3 → F2**. For example:
+One Junie request per item, in this order: **F0 → F1 → F4 → F3 → F2**. For example:
 
 > Read docs/research/BRIEF_F_GROUNDWORK.md and do F1 only. Then stop and tell me how to check it.
 
@@ -24,7 +24,21 @@ Look at the result before asking for the next one. F3 and F2 may need your judgm
 
 ---
 
+## F0. Environment check (no installs without the owner)
+
+Checked by Claude on 2026-12-26: `.venv` already has jupyter, jupyterlab, notebook, ipykernel, matplotlib, pandas, pyarrow and numpy. **Missing:** seaborn, scipy, statsmodels and scikit-learn. `requirements.txt` doesn't list the Jupyter packages.
+
+1. Confirm the list above and check that PyCharm can open and run a notebook with the `.venv` interpreter as its kernel. If this PyCharm edition can't run notebooks, say so; DataSpell is also installed.
+2. Propose the packages to add, with versions, and show the owner which existing packages the install would change (`pip install --dry-run`). Install only after the owner says yes.
+3. Add everything installed, plus the Jupyter packages already present, to `requirements.txt` with pinned versions.
+
+Later experiments may need more (NumPyro or PyMC, LightGBM); add those when an experiment needs them, the same way.
+
+**Done when:** the owner has approved the installs, `requirements.txt` is updated, and a test notebook runs in PyCharm.
+
 ## F1. Vault and folds
+
+**First, check the keys** before anything depends on them. For each table in `derived/`: is `(series_id, session, game_id)` (plus `team_id`, `player_id`, `minute` or `order` where relevant) unique? Does every game in each table appear in `games.parquet`, and how many games in `games.parquet` are missing from each table? Report duplicates and orphans in the `RESULT.md`; if there are any, stop and report before building the splits.
 
 **Build** `src/research/splits.py`, implementing `PROTOCOL.md` §2–4 exactly:
 

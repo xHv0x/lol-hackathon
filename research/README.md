@@ -12,6 +12,19 @@ The index of every experiment. Plan: `docs/research/RESEARCH_PLAN.md`. Rules: `d
 
 Failed and null experiments keep their folder and row. Nothing is deleted.
 
+## Exploration notebooks (owner-driven)
+
+Track A notebooks are for the owner to run and explore interactively in PyCharm, not only to produce results. They live in `notebooks/`, numbered by experiment (`A0_data_overview.ipynb`, `A2_g15_anchor.ipynb`, …), and follow these conventions:
+
+- **A parameters cell at the top**: universe (State / Draft), `INCLUDE_VAULT = False`, league groups, seasons, minimum support, horizon (minute), and whether to include flagged-clock games. Every later cell reads these, so changing one value and re-running updates everything.
+- **Small cells, each runnable on its own** after the setup cells: one question per cell, preceded by a Markdown cell saying what it measures and why it matters for the project.
+- **Every table and chart shows its level (game / team / pick), its count and its denominator** (`PROTOCOL.md` §1a), and whether vault games are in.
+- **No raw rows.** Show structure with column types, null counts and key checks, never `head()` or `sample()` of real data. Aggregates only.
+- **Readable output**: rounded numbers, labelled axes, counts on bars, intervals where there's an outcome.
+- Shared loading and plotting helpers go in `src/research/`, not copied between notebooks.
+- Outputs are cleared before commit. Findings go in the experiment's `RESULT.md`, not left only in the notebook.
+- The owner discusses the findings before the next notebook is started.
+
 **Status values:** planned · running · supported · not supported · inconclusive · abandoned (with reason). Groundwork items use done.
 
 ## Index
@@ -22,6 +35,7 @@ Failed and null experiments keep their folder and row. Nothing is deleted.
 | F2 | Groundwork | 1 | Realized-role inference | planned | |
 | F3 | Groundwork | 1 | Clock-regression triage | planned | |
 | F4 | Groundwork | 1 | Evaluation harness and benchmarks | planned | |
+| A0 | EDA | 1 | Data overview notebook (owner-driven) | planned | |
 | A1 | EDA | 1 | Sample support | planned | |
 | A2 | EDA | 1 | G15 as anchor | planned | |
 | A3 | EDA | 1 | Early-game indicator scorecard | planned | |

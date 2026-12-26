@@ -50,3 +50,10 @@ One entry per method or setup decision. Entries are never edited after the fact;
 - Decision: gold difference at 15 minutes is the first scenario variable. Experiments A3 and C1 test alternatives (other horizons, gold share, XP, towers, a combined state index), and G15 stays unless one clearly does better on predicting the win, being predictable from the draft, and being more than team strength.
 - Evidence: owner choice.
 - Revisit if: A3 or C1 finds a better indicator.
+
+## D-007. Protocol additions: level of observation, vault rule for exploration, owner-driven notebooks
+- Date: 2026-12-26
+- Decision: (1) every result states whether it counts games, teams or picks, with its denominator, and intervals resample games or series, never rows (`PROTOCOL.md` §1a). (2) Exploration may look at vault games only in views with no outcome; anything involving an outcome excludes them, through an `INCLUDE_VAULT = False` parameter (`PROTOCOL.md` §3). (3) Track A starts with A0, a data-overview notebook the owner runs and explores interactively in PyCharm; exploration notebooks follow the conventions in `research/README.md`. (4) Table keys and joins are checked for duplicates in F1, before anything depends on them.
+- Evidence: owner's Track A prompt, 2026-12-26. v0 counted each pick as an independent row, which overstates the sample tenfold for intervals; the original protocol didn't stop exploration from looking at vault outcomes.
+- Alternatives considered: locking the vault before any exploration at all (also hides harmless coverage views).
+- Revisit if: never for (1) and (2); (3) and (4) are process choices.

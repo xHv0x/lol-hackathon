@@ -11,6 +11,18 @@ Agreed 2026-12-26 (`DECISIONS.md` D-002). Applies to every experiment on the `v0
 
 Every result states its universe and its game count. G15 results are reported twice: all games, and without the games where `gold_15_review_required` is true (382 at the time of writing), until experiment F3 settles how to treat them.
 
+## 1a. Level of observation
+
+Every table and chart says which level it counts, and its denominator:
+
+| Level | Rows per game | Example | Note |
+|---|---|---|---|
+| Game | 1 | blue win rate, G15 | The default for models (blue-minus-red) |
+| Team | 2 | a team's gold at 15 | The two rows of a game are mirror images: intervals must resample games, not rows |
+| Pick | 10 (or 20 with bans) | a champion's win rate | Rows from the same game share one outcome: intervals must resample games or series, and "n" is reported both as picks and as distinct games |
+
+Intervals always resample at the game level or above (series for model comparisons, §7). Never treat team or pick rows as independent observations.
+
 ## 2. League groups
 
 Four groups: **LCK**, **LEC**, **LCS**, **LTA** (LTA North, LTA South and LTA Cross-Conference together). Results are reported per group and per season (2025, 2026) as well as pooled.
@@ -21,6 +33,7 @@ Four groups: **LCK**, **LEC**, **LCS**, **LTA** (LTA North, LTA South and LTA Cr
 - **Window start** for a group = the date of the earliest series in its vault.
 - **Scoring vault games of a group:** the model is trained only on non-vault games (any group) whose series started **before** that group's window start.
 - **Opening:** once, at the end of research. Before opening, a `DECISIONS.md` entry names at most three models, their settings and the metrics. All results are recorded, whatever they show.
+- **Exploration and the vault:** descriptive views that involve no outcome (counts, coverage, missing values, schedules, pick and ban frequencies) may include vault games. Anything involving an outcome or a relationship to one (win, objectives, G15 against the win, champion win rates, the draft against G15) **excludes vault games**. Notebooks have a parameter `INCLUDE_VAULT`, default `False`, and say in the output whether vault games are in.
 - The assignment rule lives here; the resulting list of series IDs is written to `derived/research/splits/` (git-ignored) by `src/research/splits.py`, the only code that assigns games to the vault or folds.
 
 ## 4. Development folds

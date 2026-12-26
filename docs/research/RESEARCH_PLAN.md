@@ -79,6 +79,7 @@ Three tracks: **A** exploration, **B** statistical and ML experiments, **C** ris
 
 | ID | Tier | Question / hypothesis | Method | Expected output | Decides |
 |---|---|---|---|---|---|
+| A0 | 1 | What is in the tables, and how do they fit together? (Added 2026-12-26, D-007.) | Owner-driven notebook: schemas, keys and joins, eligibility, missing values, coverage by date / league / team / patch, champion and player representation, minute-level and objective coverage, quality flags | `notebooks/A0_data_overview.ipynb`; `docs/research/TABLES.md` (data dictionary) | Shared understanding before modeling; any data problem found goes back to groundwork |
 | A1 | 1 | Where is the data thin? | Counts by league × season × patch, per champion, per player, per player-champion pair | Support heatmaps; share of champions with < 20 and < 50 games in training | Minimum support before the tool shows a number; how much pooling is needed |
 | A2 | 1 | **G15 as anchor.** H: win probability is close to logistic in G15 with one slope shared across leagues and seasons | Binned win rate with interval and game count per bin; logistic vs. spline (GAM); slope by league and season; G15 tails (normal vs. Student-t) | Curve with support; Δ log loss of spline over logistic; slope estimates by league with intervals | Functional form; whether league or season needs its own slope; supported deficit range for scenarios |
 | A3 | 1 | **Is G15 the best early-game summary?** H: another state measure at 10–20 min carries more information about the result | Compare candidates: G10/G15/G20, gold *share* (G15 relative to total gold), XP gap, towers, a combined state index (C1). Score each on three tests: predicts the win; is partly predictable from the draft; isn't just team strength | An "indicator scorecard" table | Which scenario variable the risk model uses; G15 stays unless something clearly beats it |
@@ -113,7 +114,7 @@ Three tracks: **A** exploration, **B** statistical and ML experiments, **C** ris
 | C5 | 1 | Coherence | Check Σ π_s q_s (or the integral) against the direct pregame model on held-out games | Gap per fold | Whether the decomposition can be shown as consistent |
 | C6 | 2 | Robustness | Vary deficit k, horizon (10/15/20) and the A3 index | Rank stability of drafts on risk measures | How strongly the board can word risk differences |
 
-**Critical path:** F1–F4 → A2, A5, A6, C0 (in parallel) → B1, B4, C1 → B5/C3 → C5. The two go/no-go results (B4 for exposure, B5 for recovery) decide the engine's design.
+**Critical path:** F1–F4 → A0 (owner explores; discuss) → A2, A5, A6, C0 (in parallel) → B1, B4, C1 → B5/C3 → C5. The two go/no-go results (B4 for exposure, B5 for recovery) decide the engine's design.
 
 ---
 
