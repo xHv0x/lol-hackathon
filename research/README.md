@@ -6,7 +6,7 @@ The index of every experiment. Plan: `docs/research/RESEARCH_PLAN.md`. Rules: `d
 
 1. Copy `_TEMPLATE/` to a new folder named `<ID>_<short_name>` (for example `A2_g15_anchor`).
 2. Fill in `PLAN.md` and **commit it before running anything**. After that, changes go only in its "Deviations" section.
-3. Put the code (`run.py` or a notebook) in the same folder; shared code goes in `src/research/`. Outputs go to `derived/research/<ID>/` (git-ignored).
+3. Put the logic in tested functions in `src/research/` (notebooks can import `.py` files, and `pytest` needs them). Put the **runner** in the experiment folder: **a notebook** whenever the owner needs to look at results or make a choice (all of Track A, F2, F3, and the B and C results); a plain `run.py` only for behind-the-scenes steps (like F1, F4). Outputs go to `derived/research/<ID>/` (git-ignored).
 4. Write `RESULT.md`, update the row below, add any finding to `FINDINGS.md` and any method decision to `DECISIONS.md`.
 5. Clear notebook outputs, check `git diff --cached --name-only`, then commit.
 
@@ -32,9 +32,9 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 | ID | Track | Tier | Title | Status | Verdict (one line) |
 |---|---|---|---|---|---|
 | F0 | Groundwork | 1 | Environment check | done | `.venv` (Python 3.13.5) + seaborn/scipy/statsmodels/scikit-learn pinned in `requirements.txt`; PyCharm notebook kernel verified. |
-| F1 | Groundwork | 1 | Vault and folds | planned | |
+| F1 | Groundwork | 1 | Vault and folds | done | Keys clean (0 dups/orphans); 1,697 State / 1,628 Draft assigned (9 blocks + 4-group vault); **flag:** LCS vault has 32 Draft games (< 40, D-002). |
 | F2 | Groundwork | 1 | Realized-role inference | planned | |
-| F3 | Groundwork | 1 | Clock-regression triage | planned | |
+| F3 | Groundwork | 1 | Feed problems: clock regressions, unresolved draft undos | planned | |
 | F4 | Groundwork | 1 | Evaluation harness and benchmarks | planned | |
 | A0 | EDA | 1 | Data overview notebook (owner-driven) | planned | |
 | A1 | EDA | 1 | Sample support | planned | |

@@ -44,6 +44,7 @@ The data is the GRID esports dataset, licensed only for this hackathon.
 
 - Small, targeted changes. If something is unclear, ask before assuming.
 - Report every number with the count of games behind it.
+- Logic goes in tested `.py` files in `src/research/`. The runner for an experiment is a notebook whenever the owner needs to look at results or decide (Track A, F2, F3, B and C results); `run.py` only for behind-the-scenes steps.
 - Exploration notebooks are for the owner to run and change: follow the notebook conventions in `research/README.md` (parameters cell, small cells with Markdown, level and denominator on every output, `INCLUDE_VAULT = False` for anything with an outcome, no raw rows).
 - Every count says whether it counts games, teams or picks. Never treat the two team rows or ten pick rows of a game as independent observations (`docs/research/PROTOCOL.md` §1a).
 - Write an experiment's `PLAN.md` and stop for the owner's review before running it. Record null and failed results the same way as successes.

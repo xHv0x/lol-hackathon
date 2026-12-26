@@ -57,3 +57,11 @@ One entry per method or setup decision. Entries are never edited after the fact;
 - Evidence: owner's Track A prompt, 2026-12-26. v0 counted each pick as an independent row, which overstates the sample tenfold for intervals; the original protocol didn't stop exploration from looking at vault outcomes.
 - Alternatives considered: locking the vault before any exploration at all (also hides harmless coverage views).
 - Revisit if: never for (1) and (2); (3) and (4) are process choices.
+
+## D-008. Keep the vault rule despite the small LCS vault
+- Date: 2026-12-26
+- Decision: keep the 20% vault rule unchanged. The LCS vault has 43 games, of which 32 have a usable draft (below D-002's 40-game threshold). Per-league vault results are a rough guide; the pooled vault result (321 draft games) is the real test. The LCS shortfall goes into F3: 22 of LCS 2026's 25 unusable drafts fail on unresolved draft undo events, so fixing that may bring the LCS vault to about 40 without changing the rule.
+- Evidence: F1 (`research/F1_vault_and_folds/RESULT.md`); Claude's check of draft eligibility by league group, 2026-12-26 (LCS 2026 loses 11.8% of games, other groups 1.7–4.5%).
+- Alternatives considered: enlarge the LCS vault (takes games from LCS's only non-vault data); define the 20% on the Draft universe.
+- Revisit if: F3 can't fix the LCS undo problem and a per-league vault result matters for a decision.
+- Also noted: all tuning folds are 2025 games; non-vault 2026 games are only in confirmation folds. Results should say so.

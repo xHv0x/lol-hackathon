@@ -72,7 +72,11 @@ Later experiments may need more (NumPyro or PyMC, LightGBM); add those when an e
 
 **Done when:** tests pass, and the v0 log loss is in the same range as in `docs/V0_BRIEF.md` (about 0.69). If it is far off, say so and stop.
 
-## F3. Clock-regression triage
+## F3. Feed problems: clock regressions and unresolved draft undos
+
+**Runner: a notebook** (`research/F3_feed_problems/F3_feed_problems.ipynb`) that the owner can run in PyCharm to see the tables and charts before choosing an option; the logic goes in tested functions in `src/research/`. Anything involving an outcome (win rate, G15 against the win) excludes vault games (`PROTOCOL.md` §3).
+
+### Part A: clock regressions
 
 382 games have `clock_regression` (and `gold_15_review_required`) set. `build_tables.py` currently ignores snapshots dated before the highest clock time already seen.
 
@@ -84,9 +88,21 @@ Later experiments may need more (NumPyro or PyMC, LightGBM); add those when an e
 
 **`RESULT.md` gives** the findings and **two or three options** for the owner (for example: keep all with a flag; drop only games whose jumps touch minutes 13–17; apply the alternative rule), each with how many games it keeps. Don't choose; the owner records the choice in `DECISIONS.md`.
 
-**Done when:** the owner has the options with counts.
+### Part B: unresolved draft undos (added 2026-12-26, `DECISIONS.md` D-008)
+
+LCS 2026 loses 25 of 212 games (11.8%) to unusable drafts, against 1.7–4.5% in the other groups. In 22 of them `draft_undo_unresolved` is true: an undo event in the draft couldn't be matched to the action it reverses. 11 of the 25 are LCS vault games, which is why the LCS vault has only 32 usable drafts.
+
+1. Across all games with `draft_undo_unresolved`: what the unmatched undo events look like (event types, where in the draft they fall, whether the same pattern repeats), by league group and season. Describe patterns only; no raw rows in the write-up.
+2. Whether a corrected matching rule would resolve them, and whether the resulting draft then has exactly 10 picks and 10 bans in a legal order.
+3. If a fix works, propose it as a change to `src/build_tables.py` with tests, **but don't apply it** until the owner agrees. Report how many games it would make draft-eligible, per league group and split (vault / tuning / confirmation).
+
+Rebuilding the tables after such a fix changes `draft_eligible` but not the vault assignment (which is defined on the State universe), so F1 doesn't need re-running; F1's counts for the Draft universe get updated in its `RESULT.md`.
+
+**Done when:** the owner has the options with counts for Part A, and a yes/no on a fix for Part B.
 
 ## F2. Realized-role inference
+
+**Runner: a notebook** (`research/F2_roles/F2_roles.ipynb`), so the owner can look at the agreement tables before the tables are rebuilt; the logic goes in tested functions.
 
 Every role field in the tables is empty. This item fills `participants.realized_role` (TOP, JUNGLE, MID, BOT, SUPPORT) and `role_inference_confidence`. Plausible roles at the pick come later; leave them empty.
 

@@ -72,7 +72,7 @@ Three tracks: **A** exploration, **B** statistical and ML experiments, **C** ris
 |---|---|---|---|
 | F1 | Lock the holdout and folds (§3) | Fold table by league and date (in `derived/`); the rule itself in `PROTOCOL.md` | Fixed from here on |
 | F2 | Realized-role inference from the player's usual role, early positions, Smite and support items, one role per team | Role per participant with a confidence; agreement rate between signals; share of champions played in more than one role | Whether champion-level analyses are good enough, and which champions need role splits |
-| F3 | Clock-regression triage | Compare flagged vs. clean games on league, date, G15 distribution and win rate; size of the clock jump | Keep, fix or drop the 382; every G15 result is also reported without them |
+| F3 | Feed problems: clock regressions and (added by D-008) unresolved draft undos | Compare flagged vs. clean games on league, date, G15 distribution and win rate; size of the clock jump. Why LCS 2026 loses 12% of drafts to unmatched undo events, and whether a fix works | Keep, fix or drop the 382; every G15 result is also reported without them. Whether to fix draft undo matching |
 | F4 | Evaluation harness and benchmark ladder | Constant, blue-side rate, v0 retrained per fold, all scored by the same code | The bar every later model must clear |
 
 ### A. Exploratory data analysis
