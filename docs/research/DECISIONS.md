@@ -107,3 +107,21 @@ One entry per method or setup decision. Entries are never edited after the fact;
 - Evidence: A5 (`research/A5_context_baseline/RESULT.md`). Confirmation, 580 games: log loss 0.6426 vs. 0.6931 for 50%, gain −0.0506 [−0.0892, −0.0131]; calibration slope 0.76 overall, 0.93 in 2025, 0.59 in 2026. Claude's independent team-Elo recomputation matched Junie's M3 log loss (0.5972 tuning, 0.6504 confirmation).
 - Alternatives considered: tuning an off-season regression on 2026 confirmation games (rejected: spends the confirmation set); a fixed conventional off-season regression as the main version (kept only as a sensitivity check).
 - Revisit if: a later experiment's conclusion differs between 2025 and 2026 in a way the rating's miscalibration could explain.
+
+## D-015. Human-informed vs. learned specifications, compared fairly
+- Date: 2026-12-28
+- Decision: adopt `ADDENDUM_2026-12-28_BITTER_LESSON.md`. Player, champion and composition stay dedicated components; their interactions are learned, and the architecture is a hypothesis.
+  - **A2b:** a ladder at 10/15/20 min (context; + raw or relative gold; + each other variable; + all, ridge). Minute 15 is primary by decision, not by selection.
+  - **B4 and B5** compare five families on identical folds: F0 context, F1 owner labels, F2 pooled champion main effects (champion × role for flex champions only), F3 low-rank champion interactions (rank 1–2), F4 hybrid (label-informed prior mean plus pooled residual). Every outcome-dependent representation is built inside training data.
+  - **C0** plants label-aligned, champion-specific and interaction truths (plus zeros) on the real draft structure with simulated outcomes. A family carries a verdict only if it detects the middle effect at least 50% of the time with at most 10% false positives; otherwise it is "not estimable here", never "no effect".
+  - **Simplifications accepted by the owner:**
+    - no player main effects (already in the lineup rating) and no player × champion interactions;
+    - interactions in low-rank form only;
+    - draft-dependent dispersion and slopes only through labels plus one learned score, and no draft-specific curve shapes;
+    - minute 15 fixed as primary;
+    - learned off-season decay only where the training data contains the off-season (block 9), with a fixed decay as a sensitivity check;
+    - levels and vision score dropped from A2b.
+  - **Also:** recovery is estimated over −1,500 to −3,000 gold, with k = −2,000 for coach summaries; rating × deficit enters B5; shared vs. partially pooled league-season slopes are tested in A2b and B5.
+- Evidence: the owner's review with a second AI (Sutton, *The Bitter Lesson*); Claude's feasibility review in the addendum; A2a's support counts; block dates (block 7 holds only 6 games of 2026).
+- Alternatives considered: free pairwise and player × champion terms (not estimable at a median of 2 games per pair); choosing the checkpoint by predictive performance (biased toward later minutes).
+- Revisit if: C0 shows a dropped specification would be estimable, or time runs short (cut order in addendum §5).
