@@ -36,7 +36,7 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 | F2 | Groundwork | 1 | Realized-role inference | done | 100.0% (1,680/1,680) Draft games all-10 confident (≥0.65); 21/21 well-known pros & 0.00% LCK 2025 single-role TOP/BOT cross-lane error; 33/154 meaningful flex champs (15.3% of picks); wired into `build_tables.py` and `derived/` rebuilt (F1 unchanged, 79/79 tests pass). |
 | F3 | Groundwork | 1 | Feed problems: clock regressions, unresolved draft undos | done | D-009 & D-010 applied: G15 rule kept; draft-undo + >1h clock-spike fixes in `build_tables.py` pass all 5 pre-rebuild checks; Draft 1,628→1,680 (LCS vault 32→43), spike past-end objectives 1,602→0, min-30 staleness >60s 73.2%→0.0%. |
 | F4 | Groundwork | 1 | Evaluation harness and benchmarks | done | `metrics.py`, `asof.py`, `benchmarks.py` + 34 tests pass; post-F3-fix v0 log loss 0.6850 (tuning, n=447) / 0.6947 (confirmation, n=580), diff vs. blue-side rate -0.0027 [-0.0099, +0.0047]. |
-| A0 | EDA | 1 | Data overview notebook (owner-driven) | built, awaiting owner review | `notebooks/A0_data_overview.ipynb`; data dictionary `docs/research/TABLES.md`; tables clean, counts match; generic dragon rows duplicate specific ones |
+| A0 | EDA | 1 | Data overview notebook (owner-driven) | done (owner reviewed 2026-12-28: coherent, no surprises) | `notebooks/A0_data_overview.ipynb`; data dictionary `docs/research/TABLES.md`; tables clean, counts match; generic dragon rows duplicate specific ones |
 | A1 | EDA | 1 | Sample support | planned | |
 | A2 | EDA | 1 | G15 as anchor | planned | |
 | A3 | EDA | 1 | Early-game indicator scorecard | planned | |
