@@ -1,6 +1,6 @@
 # Project ideas: draft as a risk exercise
 
-**Working notes — updated 2026-12-19.** Concept development only; nothing here is built or validated yet. The numbers used as examples are illustrative, not estimates from GRID.
+**Working notes — updated 2026-12-28.** Concept development only; nothing here is built or validated yet. The numbers used as examples are illustrative, not estimates from GRID.
 
 ## Context
 
@@ -298,6 +298,20 @@ The minimum compelling demo is not a massive multi-output neural network. It is 
 - **Judging criteria, equally weighted:** technological implementation (including JetBrains tools), design, potential impact, quality of the idea and presentation.
 - **Optional bonus ($1k):** Best AI-Powered Workflow Story. A dedicated `AI_SHOWCASE.md` can document actual JetBrains IDE/Air/Junie use, with permitted screenshots and verified examples.
 - **Deadline:** January 12, 2027, 11:00 am Pacific Time. Judging runs January 27–February 3, and winners are announced around February 8, subject to organizer updates.
+
+## Game-informed hypotheses (owner, 2026-12-28)
+
+From the owner's knowledge of pro play, refined with a second AI. These are hypotheses, not facts; how each is tested is in `docs/research/PROPOSAL_2026-12-28.md` §3.
+
+- **H1.** Compositions relying on scaling carries are more exposed to early-game punishment.
+- **H2.** Compositions without enough engage struggle to capitalize on opponents' mistakes when behind.
+- **H3.** Engage and crowd-control synergy contributes to recovery.
+- **H4.** Some junglers depend disproportionately on their laners' performance.
+- **H5.** Champion suitability is contextual: matchups, patch, interactions with other champions.
+- **H6.** Team-champion and player-champion fit differ from general team or player strength.
+- **H7.** Superior execution and team synergy may explain recovery independently of drafting.
+
+Direction agreed the same day (`docs/research/DECISIONS.md` D-012): the primary risk objective is **downside resilience**, not symmetric volatility. Measures to compare: lower-tail conditional win probability, downside semideviation, expected shortfall. Downside is reported under the draft's own predicted state distribution and under a common reference distribution. The coach should eventually be able to set risk appetite without retraining the models. Stronger teams are not assumed to prefer riskier drafts.
 
 ## Open questions
 

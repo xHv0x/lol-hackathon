@@ -2,6 +2,8 @@
 
 Written by Claude on 2026-12-26 and **agreed by the owner the same day** (all five decisions in §7; see `DECISIONS.md` D-001 to D-005). Nothing here has been run yet. Counts come from the local Stage 0 tables (`derived/`), read on 2026-12-26.
 
+**Revised 2026-12-28:** Track A, C0, A6, B4 and B5 were revised and re-sequenced in `PROPOSAL_2026-12-28.md` (agreed; D-012, D-013). Where §2 below differs, that document wins.
+
 The evaluation protocol in §3 is restated as the binding version in `PROTOCOL.md`. If the two ever disagree, `PROTOCOL.md` wins.
 
 **Purpose of v0.1:** find out whether the data supports the project's hypotheses, and let what we find decide the model's design. It is not a plan to build the whole methodology. `docs/METHODOLOGY.md` supplies the questions; it doesn't limit the answers. G15 (gold difference at 15 minutes) is the first reference point, not a settled risk indicator.
@@ -114,7 +116,7 @@ Three tracks: **A** exploration, **B** statistical and ML experiments, **C** ris
 | C5 | 1 | Coherence | Check Σ π_s q_s (or the integral) against the direct pregame model on held-out games | Gap per fold | Whether the decomposition can be shown as consistent |
 | C6 | 2 | Robustness | Vary deficit k, horizon (10/15/20) and the A3 index | Rank stability of drafts on risk measures | How strongly the board can word risk differences |
 
-**Critical path:** F1–F4 → A0 (owner explores; discuss) → A2, A5, A6, C0 (in parallel) → B1, B4, C1 → B5/C3 → C5. The two go/no-go results (B4 for exposure, B5 for recovery) decide the engine's design.
+**Critical path (revised 2026-12-28, D-013):** F1–F4 → A0 → A5 → A2a (owner notebook) → X (open exploration) → A2b → C0 → A6 → B4 → B5, with the owner's champion labels done in parallel before A6. A3 and A4 are absorbed into A2. ~~Original: A2, A5, A6, C0 in parallel → B1, B4, C1 → B5/C3 → C5.~~ The two go/no-go results (B4 for exposure, B5 for recovery) decide the engine's design.
 
 ---
 
