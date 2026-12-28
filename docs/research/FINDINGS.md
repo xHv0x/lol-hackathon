@@ -15,7 +15,9 @@ Aggregates only (`DECISIONS.md` D-005). Every number comes with its game count.
 
 ## The early game (G15 and alternatives)
 
-- *(none yet)*
+- **Big leads stick, and the gold lead isn't just team strength.** In 1,346 development games, a lead above 1,500 gold at 15 minutes is lost by 20 in 4% of cases. In 2025 training and tuning games (758 games, 1,516 team-games), the win slope on G15 is 0.62 log-odds per 1,000 gold. Controlling for the A5 rating shrinks it only to 0.58, while the rating keeps a large slope of its own (0.72 per 100 Elo). At the same gold lead, stronger teams still win more: relevant to H7 (execution). Comeback rates at 15: 40% when behind by 500–1,500, 19% by 1,500–2,500, 14% by 2,500–4,000 (team-game level, 2025). In 2025, LEC's G15 slope (0.38) is flatter than LCK's (0.77). (A2a, descriptive, in-sample; Claude's recomputation matched.)
+- **2026 is a faster game.** Combined gold at 15 minutes is about 7% higher than in 2025; the standard deviation of raw G15 rises 15% (2,016 → 2,317), relative G15 only 7%. Raw and relative gold may therefore behave differently across seasons; A2b tests this out of fold. G15 tails are moderately heavier than normal (Student-t df ≈ 15), and close to normal for relative gold. (A2a.)
+- **Support for the recovery threshold.** At 15 minutes, 434 development team-games are behind by 2,000 or more and 299 by 2,500 or more. 2026 has fewer than 30 team-games below −4,000. (A2a.)
 
 ## What the draft explains
 

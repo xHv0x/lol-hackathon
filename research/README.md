@@ -38,7 +38,8 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 | F4 | Groundwork | 1 | Evaluation harness and benchmarks | done | `metrics.py`, `asof.py`, `benchmarks.py` + 34 tests pass; post-F3-fix v0 log loss 0.6850 (tuning, n=447) / 0.6947 (confirmation, n=580), diff vs. blue-side rate -0.0027 [-0.0099, +0.0047]. |
 | A0 | EDA | 1 | Data overview notebook (owner-driven) | done (owner reviewed 2026-12-28: coherent, no surprises) | `notebooks/A0_data_overview.ipynb`; data dictionary `docs/research/TABLES.md`; tables clean, counts match; generic dragon rows duplicate specific ones |
 | A1 | EDA | 1 | Sample support | planned | |
-| A2 | EDA | 1 | G15 as anchor | planned | |
+| A2a | EDA | 1 | Early-game dynamics notebook (descriptive) | done | `research/A2a_early_game/A2a_early_game.ipynb` + `early_game.py` (8 tests); 1,346 dev games (blocks 1–9, no outcomes) & 758 outcome games (blocks 1–5 only, vault/confirmation unseen); 2026 tempo +6.8% at min 15, M4 control attenuates gold slope by only −2% to −6%, G15 bands of ≥30 team-games down to −4,000g in 2025 and −2,500g in 2026 (2026 thins below −3,000g). Owner reviewed 2026-12-28. |
+| A2b | EDA | 1 | Early-state information scorecard | planned | |
 | A3 | EDA | 1 | Early-game indicator scorecard | planned | |
 | A4 | EDA | 2 | Lead dynamics | planned | |
 | A5 | EDA | 1 | Team strength and selection | inconclusive | Best on tuning: M4 Lineup Elo (`K*=24, r*=0`, tuning LL 0.5962, n=447). Confirmation (n=580 Draft, 258 series): LL 0.6426, gain vs. M0 -0.0506 [-0.0892, -0.0131], 68.6% outside 40–60%, but cal. slope 0.7629 (<0.80 due to 2025→2026 `r*=0` overconfidence: 2025 slope 0.9312 vs. 2026 slope 0.5892). |
