@@ -428,3 +428,398 @@ def plot_flag_cooccurrence_heatmap(
     _apply_titles(ax, title, sub)
     fig.tight_layout()
     return fig, ax
+
+
+def plot_elo_tuning_surfaces(
+    m3_grid: pd.DataFrame,
+    m4_grid: pd.DataFrame,
+    *,
+    subtitle: str,
+    title: str = "Elo tuning surface: mean log loss over K × r (tuning folds)",
+    figsize: tuple[float, float] = (11.5, 4.6),
+) -> tuple[plt.Figure, tuple[plt.Axes, plt.Axes]]:
+    """Side-by-side annotated heatmaps of tuning log loss for M3 (Team) and M4 (Lineup)."""
+    if m3_grid.empty or m4_grid.empty:
+        fig, ax = _empty_figure(title, subtitle)
+        return fig, (ax, ax)
+
+    p3 = m3_grid.pivot(index="K", columns="r", values="log_loss").sort_index()
+    p4 = m4_grid.pivot(index="K", columns="r", values="log_loss").sort_index()
+    vmin = float(min(p3.min().min(), p4.min().min()))
+    vmax = float(max(p3.max().max(), p4.max().max()))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=figsize, sharey=True)
+    for ax, piv, panel_title in (
+        (ax1, p3, "M3: Team Elo"),
+        (ax2, p4, "M4: Lineup Elo"),
+    ):
+        vals = piv.to_numpy(dtype=float)
+        im = ax.imshow(vals, cmap="viridis_r", aspect="auto", vmin=vmin, vmax=vmax)
+        ax.set_xticks(np.arange(len(piv.columns)))
+        ax.set_xticklabels([f"{c:g}" for c in piv.columns], fontsize=9)
+        ax.set_yticks(np.arange(len(piv.index)))
+        ax.set_yticklabels([f"{k:g}" for k in piv.index], fontsize=9)
+        ax.set_xlabel("Split regression factor r")
+        ax.set_title(panel_title, fontsize=10.5)
+
+        min_idx = np.unravel_index(int(np.argmin(vals)), vals.shape)
+        for i in range(vals.shape[0]):
+            for j in range(vals.shape[1]):
+                v = vals[i, j]
+                is_best = (i, j) == min_idx
+                txt = f"{v:.4f}*" if is_best else f"{v:.4f}"
+                norm = (v - vmin) / max(vmax - vmin, 1e-12)
+                color = "white" if norm > 0.55 else "#1a202c"
+                ax.text(
+                    j,
+                    i,
+                    txt,
+                    ha="center",
+                    va="center",
+                    fontsize=8,
+                    fontweight="bold" if is_best else "normal",
+                    color=color,
+                )
+        ax.add_patch(
+            plt.Rectangle(
+                (min_idx[1] - 0.5, min_idx[0] - 0.5),
+                1.0,
+                1.0,
+                fill=False,
+                edgecolor="#e53e3e",
+                linewidth=2.0,
+            )
+        )
+
+    ax1.set_ylabel("Update step K (rating pts / game-scaled series)")
+    cbar = fig.colorbar(im, ax=[ax1, ax2], fraction=0.03, pad=0.03)
+    cbar.set_label("Tuning log loss (lower is better)", fontsize=9)
+    fig.suptitle(f"{title}\n{subtitle}", fontsize=11, y=1.03)
+    fig.subplots_adjust(top=0.82, wspace=0.12, right=0.88)
+    return fig, (ax1, ax2)
+
+
+def plot_model_logloss_comparison(
+    models_df: pd.DataFrame,
+    *,
+    title: str = "Confirmation log loss and paired gain vs. M0 (constant 50%)",
+    subtitle: str,
+    reference_ll: float = float(np.log(2.0)),
+    figsize: tuple[float, float] = (11.5, 4.8),
+) -> tuple[plt.Figure, tuple[plt.Axes, plt.Axes]]:
+    """Two-panel chart: (left) log loss with 95% CIs; (right) paired diff vs. M0."""
+    if models_df.empty:
+        fig, ax = _empty_figure(title, subtitle)
+        return fig, (ax, ax)
+
+    df = models_df.iloc[::-1].reset_index(drop=True)
+    y = np.arange(len(df))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=figsize, sharey=True)
+
+    ll = df["log_loss"].to_numpy(dtype=float)
+    lo = df["ll_ci_low"].to_numpy(dtype=float)
+    hi = df["ll_ci_high"].to_numpy(dtype=float)
+    colors = [
+        "#c53030" if bool(row.get("is_best", False)) else "#2b6cb0"
+        for _, row in df.iterrows()
+    ]
+    ax1.axvline(reference_ll, color="#718096", linestyle="--", linewidth=1.2, label="M0 = 0.6931")
+    for yi, v, l_val, h_val, col in zip(y, ll, lo, hi, colors):
+        ax1.errorbar(
+            v,
+            yi,
+            xerr=[[max(0.0, v - l_val)], [max(0.0, h_val - v)]],
+            fmt="o",
+            color=col,
+            ecolor=col,
+            elinewidth=1.8,
+            capsize=4,
+            markersize=6.5,
+        )
+        ax1.text(h_val + 0.003, yi, f"{v:.4f}", va="center", fontsize=8.5)
+    ax1.set_yticks(y)
+    ax1.set_yticklabels(df["label"].astype(str), fontsize=9)
+    ax1.set_xlabel("Log loss (lower is better)")
+    ax1.set_title("Confirmation log loss (95% series CI)", fontsize=10)
+    ax1.grid(axis="x", linestyle="--", alpha=0.35)
+    pad_l = max(0.015, (float(np.nanmax(hi)) - float(np.nanmin(lo))) * 0.25)
+    ax1.set_xlim(float(np.nanmin(lo)) - 0.01, float(np.nanmax(hi)) + pad_l)
+    ax1.legend(loc="upper left", fontsize=8)
+
+    diff = df["diff_vs_m0"].to_numpy(dtype=float)
+    d_lo = df["diff_ci_low"].to_numpy(dtype=float)
+    d_hi = df["diff_ci_high"].to_numpy(dtype=float)
+    ax2.axvline(0.0, color="#1a202c", linestyle="--", linewidth=1.2)
+    for yi, v, l_val, h_val, col in zip(y, diff, d_lo, d_hi, colors):
+        ax2.errorbar(
+            v,
+            yi,
+            xerr=[[max(0.0, v - l_val)], [max(0.0, h_val - v)]],
+            fmt="o",
+            color=col,
+            ecolor=col,
+            elinewidth=1.8,
+            capsize=4,
+            markersize=6.5,
+        )
+        ax2.text(
+            h_val + 0.003,
+            yi,
+            f"{v:+.4f} [{l_val:+.3f}, {h_val:+.3f}]",
+            va="center",
+            fontsize=8,
+        )
+    ax2.set_xlabel("Paired log-loss diff vs. M0 (negative = better)")
+    ax2.set_title("Paired gain over M0 (95% series CI)", fontsize=10)
+    ax2.grid(axis="x", linestyle="--", alpha=0.35)
+    span = max(0.04, float(np.nanmax(d_hi)) - float(np.nanmin(d_lo)))
+    ax2.set_xlim(float(np.nanmin(d_lo)) - 0.01, float(np.nanmax(d_hi)) + span * 0.72)
+
+    fig.suptitle(f"{title}\n{subtitle}", fontsize=11, y=1.02)
+    fig.tight_layout()
+    return fig, (ax1, ax2)
+
+
+def plot_calibration_curve_with_counts(
+    y_true: Sequence[float] | np.ndarray,
+    p_pred: Sequence[float] | np.ndarray,
+    *,
+    n_bins: int = 10,
+    cal_intercept: float | None = None,
+    cal_slope: float | None = None,
+    title: str = "Calibration plot (observed vs. predicted P(blue wins))",
+    subtitle: str,
+    figsize: tuple[float, float] = (8.0, 5.2),
+) -> tuple[plt.Figure, plt.Axes]:
+    """Reliability diagram with equal-width probability bins, Wilson CIs, and bin counts."""
+    y = np.asarray(y_true, dtype=float)
+    p = np.asarray(p_pred, dtype=float)
+    if y.size == 0 or p.size == 0:
+        return _empty_figure(title, subtitle)
+
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    bin_idx = np.clip(np.digitize(p, edges, right=False) - 1, 0, n_bins - 1)
+
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.plot([0, 1], [0, 1], linestyle="--", color="#718096", linewidth=1.3, label="Perfect calibration (y = x)")
+
+    xs, ys, yerr_lo, yerr_hi, counts = [], [], [], [], []
+    z = 1.959963984540054
+    for b in range(n_bins):
+        mask = bin_idx == b
+        cnt = int(mask.sum())
+        if cnt == 0:
+            continue
+        phat = float(y[mask].mean())
+        mean_p = float(p[mask].mean())
+        denom = 1.0 + z * z / cnt
+        center = (phat + z * z / (2.0 * cnt)) / denom
+        half = z * np.sqrt((phat * (1.0 - phat) + z * z / (4.0 * cnt)) / cnt) / denom
+        xs.append(mean_p)
+        ys.append(phat)
+        yerr_lo.append(max(0.0, phat - (center - half)))
+        yerr_hi.append(max(0.0, (center + half) - phat))
+        counts.append(cnt)
+
+    ax.errorbar(
+        xs,
+        ys,
+        yerr=[yerr_lo, yerr_hi],
+        fmt="o-",
+        color="#2b6cb0",
+        ecolor="#2b6cb0",
+        elinewidth=1.5,
+        capsize=3.5,
+        markersize=6.5,
+        label="Observed rate (95% Wilson CI)",
+    )
+    for xv, yv, cnt in zip(xs, ys, counts):
+        offset_y = 0.035 if yv <= 0.88 else -0.055
+        ax.text(
+            xv,
+            yv + offset_y,
+            f"n={cnt}",
+            ha="center",
+            va="center",
+            fontsize=8,
+            bbox={"boxstyle": "round,pad=0.15", "facecolor": "white", "edgecolor": "#cbd5e0", "alpha": 0.9},
+        )
+
+    if cal_intercept is not None and cal_slope is not None:
+        ax.text(
+            0.04,
+            0.84,
+            f"Logistic calibration:\n  intercept = {cal_intercept:+.3f}\n  slope     = {cal_slope:.3f}",
+            transform=ax.transAxes,
+            fontsize=9,
+            bbox={"boxstyle": "round,pad=0.35", "facecolor": "#f7fafc", "edgecolor": "#a0aec0"},
+        )
+
+    ax.set_xlim(0.0, 1.0)
+    ax.set_ylim(0.0, 1.0)
+    ax.set_xlabel("Mean predicted P(blue wins)")
+    ax.set_ylabel("Observed blue win rate")
+    ax.grid(True, linestyle="--", alpha=0.35)
+    ax.legend(loc="lower right", frameon=True, fontsize=8.5)
+    _apply_titles(ax, title, subtitle)
+    fig.tight_layout()
+    return fig, ax
+
+
+def plot_prediction_distribution(
+    p_pred: Sequence[float] | np.ndarray,
+    *,
+    title: str = "Distribution of predicted P(blue wins)",
+    subtitle: str,
+    low_band: float = 0.40,
+    high_band: float = 0.60,
+    bins: int = 20,
+    figsize: tuple[float, float] = (9.0, 4.4),
+) -> tuple[plt.Figure, plt.Axes]:
+    """Histogram of predicted probabilities highlighting the 40-60% band."""
+    p = np.asarray(p_pred, dtype=float)
+    p = p[~np.isnan(p)]
+    if p.size == 0:
+        return _empty_figure(title, subtitle)
+
+    n_total = int(p.size)
+    n_outside = int(np.sum((p < low_band) | (p > high_band)))
+    share_outside = 100.0 * n_outside / n_total
+
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.axvspan(
+        low_band,
+        high_band,
+        color="#edf2f7",
+        alpha=0.9,
+        label=f"{int(low_band*100)}-{int(high_band*100)}% band ({n_total - n_outside}/{n_total})",
+    )
+    ax.hist(
+        p,
+        bins=np.linspace(0.0, 1.0, bins + 1),
+        color="#3182ce",
+        edgecolor="white",
+        alpha=0.88,
+    )
+    ax.axvline(0.5, color="#1a202c", linestyle="-", linewidth=1.3, label="0.50")
+    ax.axvline(low_band, color="#c53030", linestyle="--", linewidth=1.2)
+    ax.axvline(high_band, color="#c53030", linestyle="--", linewidth=1.2)
+    ax.text(
+        0.02,
+        0.88,
+        f"Outside {int(low_band*100)}-{int(high_band*100)}%: {share_outside:.1f}% ({n_outside}/{n_total} games)",
+        transform=ax.transAxes,
+        fontsize=9,
+        bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "edgecolor": "#c53030", "alpha": 0.9},
+    )
+    ax.set_xlim(0.0, 1.0)
+    ax.set_xlabel("Predicted P(blue wins)")
+    ax.set_ylabel("Games (game level)")
+    ax.grid(axis="y", linestyle="--", alpha=0.35)
+    ax.legend(loc="upper right", frameon=True, fontsize=8.5)
+    _apply_titles(ax, title, subtitle)
+    fig.tight_layout()
+    return fig, ax
+
+
+def plot_league_rating_trajectories(
+    ratings_df: pd.DataFrame,
+    *,
+    league_group: str,
+    rating_prefix: str = "lineup_elo",
+    team_names: Mapping[str, str] | None = None,
+    include_vault: bool = False,
+    title: str | None = None,
+    figsize: tuple[float, float] = (11.5, 5.6),
+) -> tuple[plt.Figure, plt.Axes]:
+    """Plot pre-series Elo rating trajectories over time for all teams in one league group."""
+    df = ratings_df[ratings_df["league_group"] == league_group].copy()
+    if not include_vault and "eval_split" in df.columns:
+        df = df[df["eval_split"] != "vault"].copy()
+
+    n_games = int(len(df))
+    chart_title = title or f"{league_group} pre-series {rating_prefix.replace('_', ' ').title()} trajectories"
+    sub = format_scope_subtitle(
+        level="game (team appearances)",
+        count=n_games,
+        denominator=n_games,
+        include_vault=include_vault,
+        universe="state",
+        extra=f"League: {league_group}",
+    )
+    if df.empty:
+        return _empty_figure(chart_title, sub)
+
+    blue_col = f"{rating_prefix}_blue"
+    red_col = f"{rating_prefix}_red"
+    t_blue = df[["series_start_date", "tournament_split", "blue_team_id", blue_col]].rename(
+        columns={"blue_team_id": "team_id", blue_col: "rating"}
+    )
+    t_red = df[["series_start_date", "tournament_split", "red_team_id", red_col]].rename(
+        columns={"red_team_id": "team_id", red_col: "rating"}
+    )
+    long_df = (
+        pd.concat([t_blue, t_red], ignore_index=True)
+        .groupby(["team_id", "series_start_date"], as_index=False)["rating"]
+        .mean()
+        .sort_values(["team_id", "series_start_date"])
+    )
+    long_df["dt"] = pd.to_datetime(long_df["series_start_date"])
+
+    final_order = (
+        long_df.groupby("team_id")["rating"]
+        .last()
+        .sort_values(ascending=False)
+        .index.tolist()
+    )
+
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.axhline(1500.0, color="#718096", linestyle="--", linewidth=1.1, alpha=0.8)
+
+    cmap = plt.get_cmap("tab20")
+    for idx, tid in enumerate(final_order):
+        sub_t = long_df[long_df["team_id"] == tid]
+        label = team_names.get(str(tid), str(tid)) if team_names else str(tid)
+        ax.plot(
+            sub_t["dt"],
+            sub_t["rating"],
+            marker="o",
+            markersize=3.0,
+            linewidth=1.6,
+            alpha=0.9,
+            color=cmap(idx % 20),
+            label=label,
+        )
+
+    split_starts = (
+        df.groupby("tournament_split", sort=False)["series_start_date"]
+        .min()
+        .sort_values()
+    )
+    ymin, ymax = ax.get_ylim()
+    for split_name, sdate in split_starts.items():
+        sdt = pd.to_datetime(sdate)
+        ax.axvline(sdt, color="#a0aec0", linestyle=":", linewidth=1.1)
+        ax.text(
+            sdt,
+            ymax - (ymax - ymin) * 0.03,
+            f" {split_name}",
+            fontsize=7.5,
+            color="#4a5568",
+            va="top",
+            rotation=90,
+        )
+
+    ax.set_xlabel("Series start date (UTC)")
+    ax.set_ylabel("Pre-series Elo rating (base = 1500)")
+    ax.grid(True, linestyle="--", alpha=0.3)
+    ax.legend(
+        title="Team (sorted by latest rating)",
+        bbox_to_anchor=(1.01, 1.0),
+        loc="upper left",
+        fontsize=8,
+        frameon=True,
+    )
+    _apply_titles(ax, chart_title, sub)
+    fig.tight_layout()
+    return fig, ax

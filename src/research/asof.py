@@ -121,13 +121,20 @@ def compute_all_asof_features(
     date_col: str = "series_start_date",
     champion_col: str = "champion_name",
     won_col: str = "won",
+    games: pd.DataFrame | None = None,
+    participants: pd.DataFrame | None = None,
+    team_elo_k: float = 32.0,
+    team_elo_r: float = 0.25,
+    lineup_elo_k: float = 32.0,
+    lineup_elo_r: float = 0.25,
 ) -> dict[str, pd.DataFrame]:
     """Compute all registered as-of features at ``cutoff``.
 
-    Every new pregame feature added to ``src/research/asof.py`` should be
-    included here so the future-shuffle leakage test automatically verifies it.
+    Every new pregame feature added to ``src/research/asof.py`` (or
+    ``src/research/ratings.py``) is included here so the future-shuffle
+    leakage test automatically verifies it.
     """
-    return {
+    features: dict[str, pd.DataFrame] = {
         "champion_history": champion_history_asof(
             picks,
             cutoff,
@@ -136,6 +143,26 @@ def compute_all_asof_features(
             won_col=won_col,
         ),
     }
+    if games is not None:
+        from src.research.ratings import lineup_elo_asof, team_elo_asof
+
+        features["team_elo"] = team_elo_asof(
+            games,
+            cutoff,
+            k=team_elo_k,
+            r=team_elo_r,
+            date_col=date_col,
+        )
+        if participants is not None:
+            features["lineup_elo"] = lineup_elo_asof(
+                games,
+                participants,
+                cutoff,
+                k=lineup_elo_k,
+                r=lineup_elo_r,
+                date_col=date_col,
+            )
+    return features
 
 
 def future_shuffle_df(

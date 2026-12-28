@@ -100,3 +100,10 @@ One entry per method or setup decision. Entries are never edited after the fact;
 - Evidence: Claude's sizing at ~1,346 development games: detectable G15 mean shift ≈ 330 gold (half/half composition feature) vs ≈ 830 (one champion, 50 games); dispersion ≈ 11%; recovery at a fixed deficit ≈ 8–12 points (3 points not detectable). C0 replaces these estimates.
 - Alternatives considered: owner's provisional order A2 → A5 → … (changed: team strength confounds every conditional curve, and A5 is quick); keeping the original parallel A2/A5/A6/C0.
 - Revisit if: C0 shows composition scores are also undetectable, or the calendar slips past 2027-01-05.
+
+## D-014. Use the A5 lineup rating as a control, as it is
+- Date: 2026-12-28
+- Decision: A5's verdict stays **inconclusive** under the pre-registered rule. Later experiments use the M4 lineup-Elo rating difference (K = 24, r = 0, frozen on tuning) from `derived/research/A5/ratings_asof.parquet` as the pregame context control. Each later model re-estimates the rating's coefficient on its own training games. Every later result is reported separately for 2025 and 2026. An off-season regression (for example 0.5 toward the league mean) may be run only as a labeled sensitivity check: it was suggested after the 2026 overconfidence was seen, so confirmation folds can't credit it.
+- Evidence: A5 (`research/A5_context_baseline/RESULT.md`). Confirmation, 580 games: log loss 0.6426 vs. 0.6931 for 50%, gain −0.0506 [−0.0892, −0.0131]; calibration slope 0.76 overall, 0.93 in 2025, 0.59 in 2026. Claude's independent team-Elo recomputation matched Junie's M3 log loss (0.5972 tuning, 0.6504 confirmation).
+- Alternatives considered: tuning an off-season regression on 2026 confirmation games (rejected: spends the confirmation set); a fixed conventional off-season regression as the main version (kept only as a sensitivity check).
+- Revisit if: a later experiment's conclusion differs between 2025 and 2026 in a way the rating's miscalibration could explain.

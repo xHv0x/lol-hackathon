@@ -41,7 +41,7 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 | A2 | EDA | 1 | G15 as anchor | planned | |
 | A3 | EDA | 1 | Early-game indicator scorecard | planned | |
 | A4 | EDA | 2 | Lead dynamics | planned | |
-| A5 | EDA | 1 | Team strength and selection | planned | |
+| A5 | EDA | 1 | Team strength and selection | inconclusive | Best on tuning: M4 Lineup Elo (`K*=24, r*=0`, tuning LL 0.5962, n=447). Confirmation (n=580 Draft, 258 series): LL 0.6426, gain vs. M0 -0.0506 [-0.0892, -0.0131], 68.6% outside 40–60%, but cal. slope 0.7629 (<0.80 due to 2025→2026 `r*=0` overconfidence: 2025 slope 0.9312 vs. 2026 slope 0.5892). |
 | A6 | EDA | 1 | Split-half reliability of champion effects | planned | |
 | A7 | EDA | 2 | Objective dependence given G15 | planned | |
 | A8 | EDA | 2 | Meta drift | planned | |
@@ -63,4 +63,4 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 
 ## Comparisons made so far
 
-Running count of model comparisons scored on development folds (`PROTOCOL.md` §8): **0**.
+Running count of model comparisons scored on development folds (`PROTOCOL.md` §8): **4** (A5 confirmation: 1 primary M4 vs. M0 + 3 secondary M4 vs. M1, M4 vs. M3, M5 vs. M4).

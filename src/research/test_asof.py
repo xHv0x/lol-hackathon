@@ -85,3 +85,61 @@ def test_future_shuffle_does_not_change_any_asof_feature(cutoff, seed):
     assert set(baseline.keys()) == set(after.keys())
     for name in baseline:
         pd.testing.assert_frame_equal(baseline[name], after[name])
+
+
+def _make_synthetic_games_and_participants() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Synthetic games and active participants across four series start dates."""
+    games = pd.DataFrame(
+        [
+            {"series_id": "1", "session": "1", "game_id": "1", "series_start_date": "2025-01-10", "league_group": "LCK", "tournament_split": "Split 1", "blue_team_id": "T1", "red_team_id": "T2", "blue_won": 1.0},
+            {"series_id": "2", "session": "1", "game_id": "2", "series_start_date": "2025-02-15", "league_group": "LCK", "tournament_split": "Split 1", "blue_team_id": "T2", "red_team_id": "T3", "blue_won": 0.0},
+            {"series_id": "3", "session": "1", "game_id": "3", "series_start_date": "2025-03-01", "league_group": "LCK", "tournament_split": "Split 2", "blue_team_id": "T1", "red_team_id": "T3", "blue_won": 1.0},
+            {"series_id": "4", "session": "1", "game_id": "4", "series_start_date": "2025-04-05", "league_group": "LCK", "tournament_split": "Split 2", "blue_team_id": "T3", "red_team_id": "T2", "blue_won": 1.0},
+        ]
+    )
+    roles = ("TOP", "JUNGLE", "MID", "BOT", "SUPPORT")
+    p_rows = []
+    for _, g in games.iterrows():
+        for col in ("blue_team_id", "red_team_id"):
+            tid = str(g[col])
+            for idx, role in enumerate(roles, start=1):
+                p_rows.append(
+                    {
+                        "series_id": g["series_id"],
+                        "session": g["session"],
+                        "game_id": g["game_id"],
+                        "series_start_date": g["series_start_date"],
+                        "team_id": tid,
+                        "player_id": f"{tid}_P{idx}",
+                        "realized_role": role,
+                    }
+                )
+    return games, pd.DataFrame(p_rows)
+
+
+@pytest.mark.parametrize("cutoff", ["2025-01-10", "2025-02-15", "2025-03-01", "2025-04-05"])
+@pytest.mark.parametrize("seed", [1, 42, 999])
+def test_future_shuffle_covers_team_and_lineup_elo_ratings(cutoff, seed):
+    """PROTOCOL.md §5 future-shuffle test covering champion_history, team_elo, and lineup_elo."""
+    picks = _make_synthetic_picks()
+    games, participants = _make_synthetic_games_and_participants()
+
+    baseline = compute_all_asof_features(
+        picks, cutoff, games=games, participants=participants
+    )
+    assert {"champion_history", "team_elo", "lineup_elo"} <= set(baseline.keys())
+
+    shuf_picks = future_shuffle_df(picks, cutoff, seed=seed)
+    shuf_games = future_shuffle_df(games, cutoff, seed=seed)
+    shuf_parts = future_shuffle_df(participants, cutoff, seed=seed)
+
+    assert not games.loc[games["series_start_date"] >= cutoff].equals(
+        shuf_games.loc[shuf_games["series_start_date"] >= cutoff]
+    )
+
+    after = compute_all_asof_features(
+        shuf_picks, cutoff, games=shuf_games, participants=shuf_parts
+    )
+    assert set(baseline.keys()) == set(after.keys())
+    for name in baseline:
+        pd.testing.assert_frame_equal(baseline[name], after[name])
