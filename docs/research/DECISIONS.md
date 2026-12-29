@@ -132,3 +132,10 @@ One entry per method or setup decision. Entries are never edited after the fact;
 - Evidence: A2b (`research/A2b_state_scorecard/RESULT.md`), confirmation at minute 15, 588 games / 258 series: C1 supported (+0.1185 [+0.0839, +0.1522], slope 0.964); C2 (+dragons+XP), C3 (ridge, all variables) and C4 (pooled league-season slopes) not supported; raw ≈ relative gold in both seasons. Claude's independent recomputation of S0, S1 and S1+dragons matched to four decimals.
 - Alternatives considered: relative gold (tied on tuning, tied on confirmation; raw is easier to explain to coaches); S1 + dragons + XP (selected on tuning, failed confirmation); partially pooled slopes (worse out of fold).
 - Revisit if: B5's residuals show a league-season pattern in the slope, or a Tier-2 experiment moves the checkpoint to minute 20.
+
+## D-017. Champion labels frozen
+- Date: 2026-12-29
+- Decision: the owner's champion labels (`derived/research/labels/champion_labels.csv`, local only) are frozen as of 2026-12-29. SHA-256 `2403f849ab978611df9b0196f2109ad475662514af4b4c81b5a18c198117ee38`. Any later change goes here with its reason, and every test that used these labels is reported both ways (`LABELING_GUIDE.md`). The label columns are headed `scaling ( 1 / 2 / 3)`, `engage (0 / 1 / 2)` and `hard_cc (0 / 1 / 2)`; code maps them by prefix and never edits the file.
+- Evidence: Claude's check, 2026-12-29: 154 of 154 champions labeled, all values allowed, notes on every row; every champion picked in the data is in the sheet. Champion counts: scaling 23 / 82 / 49 (1 / 2 / 3), engage 42 / 64 / 48, hard_cc 46 / 61 / 47. Over 1,330 development drafts (2,660 team-games), team-average SDs are 0.24 (scaling), 0.30 (engage), 0.27 (hard_cc); 78% of team-games have average scaling between 1.8 and 2.2. Team-level correlations: engage–hard_cc 0.39, scaling–engage −0.11.
+- Alternatives considered: none.
+- Revisit if: a label error is found before any label-based result is seen.
