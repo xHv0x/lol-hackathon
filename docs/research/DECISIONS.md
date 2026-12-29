@@ -125,3 +125,10 @@ One entry per method or setup decision. Entries are never edited after the fact;
 - Evidence: the owner's review with a second AI (Sutton, *The Bitter Lesson*); Claude's feasibility review in the addendum; A2a's support counts; block dates (block 7 holds only 6 games of 2026).
 - Alternatives considered: free pairwise and player × champion terms (not estimable at a median of 2 games per pair); choosing the checkpoint by predictive performance (biased toward later minutes).
 - Revisit if: C0 shows a dropped specification would be estimable, or time runs short (cut order in addendum §5).
+
+## D-016. Raw G15 with one shared slope for B4 and B5; dragons parked
+- Date: 2026-12-29
+- Decision: B4 and B5 use **raw gold difference at minute 15** (G15) as the early-game state, with **one shared win slope** across league-seasons; no composite early-state index. Minutes 10 and 20 stay as sensitivity checks (D-015). League-season slopes are reported only as a sensitivity check in B5, not as the main specification. Dragons are parked as a minute-20 / Tier-2 idea (A7, C1), not added to B4 or B5. Kills stay out of state models.
+- Evidence: A2b (`research/A2b_state_scorecard/RESULT.md`), confirmation at minute 15, 588 games / 258 series: C1 supported (+0.1185 [+0.0839, +0.1522], slope 0.964); C2 (+dragons+XP), C3 (ridge, all variables) and C4 (pooled league-season slopes) not supported; raw ≈ relative gold in both seasons. Claude's independent recomputation of S0, S1 and S1+dragons matched to four decimals.
+- Alternatives considered: relative gold (tied on tuning, tied on confirmation; raw is easier to explain to coaches); S1 + dragons + XP (selected on tuning, failed confirmation); partially pooled slopes (worse out of fold).
+- Revisit if: B5's residuals show a league-season pattern in the slope, or a Tier-2 experiment moves the checkpoint to minute 20.
