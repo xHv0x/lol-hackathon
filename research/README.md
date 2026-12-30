@@ -50,7 +50,7 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 | B1 | Models | 1 | How much the draft explains (ladder) | planned | |
 | B2 | Models | 1 | Champion estimator comparison | planned | |
 | B3 | Models | 2 | Nonlinearity and interaction probe | planned | |
-| B4 | Models | 1 | Draft → early game (exposure go/no-go) | planned | |
+| B4 | Models | 1 | Draft → early game (exposure go/no-go) | supported (B4-H1); inconclusive (B4-1, B4-2); not supported (B4-3) | Confirmation 580 games / 258 series, 0 vault; code by Claude (D-019), run by the owner. **B4-H1:** scaling −509 g per label point [−961, −55] (−173 g per SD). B4-1 F1 vs F0 CRPS +2.7 [−9.8, +15.0]; B4-2 F4 vs F0 +5.0 [−10.0, +19.6]; B4-3 F1 vs F2 −2.3 (descriptive). R² F0 0.046 → F4 0.056; real gains beat all 10 shuffles; spread nothing; gains in 2026 and at min 10. |
 | B5 | Models | 1 | Draft-dependent recovery slope (recovery go/no-go) | planned | |
 | B6 | Models | 2 | Champion signatures | planned | |
 | B7 | Models | 3 | Draft policy model | planned | |
@@ -64,4 +64,4 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 
 ## Comparisons made so far
 
-Running count of model comparisons scored on development folds (`PROTOCOL.md` §8): **8** (A5 confirmation: 4; A2b confirmation at min 15: 4 pre-registered claims C1–C4).
+Running count of model comparisons scored on development folds (`PROTOCOL.md` §8): **12** (A5 confirmation: 4; A2b confirmation at min 15: 4 pre-registered claims C1–C4; B4 confirmation: 4, B4-1, B4-2, B4-3, B4-H1).
