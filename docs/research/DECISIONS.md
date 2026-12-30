@@ -142,6 +142,7 @@ One entry per method or setup decision. Entries are never edited after the fact;
 
 ## D-018. What C0 allows in B4 and B5; H2 as one pre-registered coefficient
 - Date: 2026-12-30
+- Status: agreed by the owner on 2026-12-30, including fitting the H2 coefficient on all development games.
 - Decision: following C0's decision rule:
   - **B4, location of G15:** F1 (labels) and F4 (hybrid) carry verdicts against F0. F2 (champion main effects) runs as descriptive, "not estimable here". F1 vs. F2 can carry a verdict only in F1's direction: if F2 wins, that is descriptive.
   - **B4, spread of G15:** descriptive only, for every family.
