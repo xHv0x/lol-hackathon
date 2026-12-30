@@ -139,3 +139,21 @@ One entry per method or setup decision. Entries are never edited after the fact;
 - Evidence: Claude's check, 2026-12-29: 154 of 154 champions labeled, all values allowed, notes on every row; every champion picked in the data is in the sheet. Champion counts: scaling 23 / 82 / 49 (1 / 2 / 3), engage 42 / 64 / 48, hard_cc 46 / 61 / 47. Over 1,330 development drafts (2,660 team-games), team-average SDs are 0.24 (scaling), 0.30 (engage), 0.27 (hard_cc); 78% of team-games have average scaling between 1.8 and 2.2. Team-level correlations: engage–hard_cc 0.39, scaling–engage −0.11.
 - Alternatives considered: none.
 - Revisit if: a label error is found before any label-based result is seen.
+
+## D-018. What C0 allows in B4 and B5; H2 as one pre-registered coefficient
+- Date: 2026-12-30
+- Decision: following C0's decision rule:
+  - **B4, location of G15:** F1 (labels) and F4 (hybrid) carry verdicts against F0. F2 (champion main effects) runs as descriptive, "not estimable here". F1 vs. F2 can carry a verdict only in F1's direction: if F2 wins, that is descriptive.
+  - **B4, spread of G15:** descriptive only, for every family.
+  - **F3 (low-rank interactions):** dropped from B4 and B5. Its fitted interactions shrink to almost exactly F2 in every replication.
+  - **B5, recovery:** out-of-fold log-loss comparisons between families are descriptive. **H2 is tested as one pre-registered coefficient:** the engage tilt (team-average engage × own deficit) in a focused logistic model of the win on context, the shared G15 slope (D-016), the engage difference and the engage tilt. Fitted once on all development games (no tuning parameter, vault closed), with a 95% series-clustered interval; supported if the interval excludes 0 on the positive side. Reported by season. H3 (engage × hard CC) is tested the same way as a secondary coefficient.
+- Evidence: C0 (`research/C0_power_check/RESULT.md`), simulated outcomes on 1,330 real development drafts. At the decision sizes: F1 detects a 500-gold location effect in 74% of 50 replications, F4 68%, F2 38% (98% at 1,000 gold); F3 beats F2 in 6–12% (its predictions differ from F2's by about 0.00001). No family detects a 15% spread effect in 50% of replications (F1 44%). For a 7.5-point recovery effect, out-of-fold log loss detects 2–10%, while F1's engage-tilt coefficient detects 54% (92% at 10 points) with 2% false positives in 100 no-effect replications. C0 measured that power inside the 8-parameter F1 model, so the focused model's power is at least as high. Claude's recount of the per-replication results matched.
+- Alternatives considered: keeping out-of-fold log loss as B5's only test (cannot detect a recovery effect of plausible size here); keeping F3 as descriptive (adds run time and no information).
+- Revisit if: B4/B5 bring more training data, or a Tier-2 experiment needs interactions.
+
+## D-019. Claude writes the code from C0 onward; the owner runs it in PyCharm
+- Date: 2026-12-30
+- Decision: Junie's JetBrains AI credits ran out during C0 (both the AI Pro and AI Ultimate licenses, 2026-12-30), and the owner will not top up. From now on Claude writes the project code as well as the briefs, plans and checks. The owner runs the code in PyCharm (notebooks in PyCharm's Jupyter, tests and runners from PyCharm), so the work stays in a JetBrains IDE, which satisfies the hackathon's tool requirement. All other rules are unchanged: pre-registered `PLAN.md` before any run, vault closed, logic in tested `src/research/*.py`, aggregates only, commits checked file by file, no push without the owner's word. The submission's tooling explanation and any AI-workflow story say plainly that Junie built the groundwork through C0 and Claude wrote the code after it. If JetBrains AI credits return, Junie can take tasks again.
+- Evidence: the owner's account screen, 2026-12-30: both licenses (valid through 2027-02-09) out of credits; no known reset date.
+- Alternatives considered: buying credits (rejected by the owner); waiting for a reset (unknown date, deadline 2027-01-12).
+- Revisit if: credits come back.

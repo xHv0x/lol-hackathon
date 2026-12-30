@@ -54,7 +54,7 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 | B5 | Models | 1 | Draft-dependent recovery slope (recovery go/no-go) | planned | |
 | B6 | Models | 2 | Champion signatures | planned | |
 | B7 | Models | 3 | Draft policy model | planned | |
-| C0 | Risk | 1 | Power check by simulation | planned | |
+| C0 | Risk | 1 | Power check by simulation | done | 1,330 Draft dev games (0 vault, 0 real b6–9 outcomes; 1,200 simulated reps, 0 cuts, 18.1 min, D-017 labels SHA-256 verified): **verdict-carrying** only for `F1-L` (74.0% det, 0.0% FPR), `F4-L` (68.0% on T1 / 20.0% on T2, 1.0% FPR), and `F1 vs F2` on `T1_L_500` (60.0% / 0.0% wrong; `S` 76% carries F2-S baseline-loss caveat); `F2-L` (38.0%, Spearman 0.572), `F1-S` (44.0% at 15% / 76.0% at 20%), all `R` OOF log-loss & slope tests (2–10%, though F1 `engage`-tilt cluster CI hits 54% at 7.5pp / 92% at 10pp), and `F3` (6–12% vs F2) are **not estimable here**. |
 | C1 | Risk | 1 | Combined early-state index | planned | |
 | C2 | Risk | 1 | Exposure: mean vs. spread | planned | |
 | C3 | Risk | 1 | Recovery at fixed deficits, confounding | planned | |

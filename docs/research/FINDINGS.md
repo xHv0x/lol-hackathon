@@ -29,7 +29,7 @@ Aggregates only (`DECISIONS.md` D-005). Every number comes with its game count.
 
 ## Exposure and recovery
 
-- *(none yet)*
+- **What this sample can and cannot detect (simulation, no real outcomes).** C0 kept the 1,330 real development drafts, ratings and series, simulated the outcomes and planted draft effects of known size (50 replications per scenario, 100 with no effect). A draft 1 SD better on a composition score that shifts G15 by 500 gold is detected 74% of the time by a model built on the owner's labels (F1), 68% by the hybrid (F4), and 38% by 154 learned champion effects (F2; 98% at 1,000 gold). Learned champion-pair interactions are never detectable. A 15% difference in the spread of G15 is detected at most 44% of the time. A recovery effect of 7.5 points of win probability at a 2,000-gold deficit is invisible to out-of-fold log loss (2–10%) but detected 54% of the time (92% at 10 points) as a single pre-registered coefficient. No-effect false-positive rates were 0–6%. The simulated world has no meta drift, so these are upper bounds. Consequence: B4 and B5 lean on composition scores and focused tests (D-018). (C0, 2026-12-30; Claude's recount matched.)
 
 ## Ideas the data did not support
 

@@ -2,6 +2,8 @@
 
 A hackathon project: a League of Legends draft tool that treats each pick as a risk decision, built for the Cloud9 x JetBrains "Sky's The Limit" Hackathon (deadline January 12, 2027).
 
+> **Status 2026-12-30 (`docs/research/DECISIONS.md` D-019):** Junie's JetBrains AI credits ran out during C0. Claude now writes the project code and the owner runs it in PyCharm. These guidelines still bind whoever writes the code; if credits return, Junie picks up from the latest brief.
+
 ## Read first
 
 - [ ] Read `CLAUDE.md` (project context, rules, status) before starting a task.
