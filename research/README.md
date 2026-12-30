@@ -43,7 +43,7 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 | A3 | EDA | 1 | Early-game indicator scorecard | planned | |
 | A4 | EDA | 2 | Lead dynamics | planned | |
 | A5 | EDA | 1 | Team strength and selection | inconclusive | Best on tuning: M4 Lineup Elo (`K*=24, r*=0`, tuning LL 0.5962, n=447). Confirmation (n=580 Draft, 258 series): LL 0.6426, gain vs. M0 -0.0506 [-0.0892, -0.0131], 68.6% outside 40–60%, but cal. slope 0.7629 (<0.80 due to 2025→2026 `r*=0` overconfidence: 2025 slope 0.9312 vs. 2026 slope 0.5892). |
-| A6 | EDA | 1 | Split-half reliability of champion effects | planned | |
+| A6 | EDA | 1 | Split-half reliability of champion effects | done (descriptive) | Blocks 1–5 only (750 games, 0 vault, 0 b6–9 outcomes); code by Claude (D-019), run by the owner in PyCharm. Champion split-half r: G15 0.21, win 0.19 (reliability ≈ 0.33, interval to 0; implied ≈ 380 g/SD). No detectable drift within 2025. Composition: scaling → G15 −917 g per label point [−1,350, −483], stable across halves; nothing on the win; engage/hard CC nothing. |
 | A7 | EDA | 2 | Objective dependence given G15 | planned | |
 | A8 | EDA | 2 | Meta drift | planned | |
 | A9 | EDA | 3 | Fearless series patterns | planned | |

@@ -82,4 +82,4 @@ Code: `src/research/stability.py` + `src/research/test_stability.py`.
 
 ## Deviations
 
-Added after the run starts, with date and reason. Leave empty until then.
+- 2026-12-30 (after the run): the sign-agreement share turned out to be almost a function of the full-sample t-statistic, not an independent stability test, and the bootstrap interval for r runs somewhat low (resamples hold fewer distinct series). Both are reported in `RESULT.md` with a permutation check; no analysis was changed.
