@@ -30,7 +30,7 @@ An entry to the **Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026** on Devpo
 
 - "Risk" doesn't mean the variance p(1−p). It means: **uncertainty about p** (show ranges), **when in the game the risk sits** (win probability over game time), **how outcomes move together** (objectives vs. win), **composition resilience** (same p, different ways of losing: p = Σ π_s q_s over early-game scenarios, the central addition as of 2026-12-19), and with Fearless Draft, **risk carried across a series**. Candidate picks are compared on a win-probability vs. scenario-risk frontier, not one score.
 - Model direction (tentative): a Bayesian model with partial pooling. Terms: a champion baseline, player and player-on-champion adjustments, and a few pairwise synergy/counter terms. **Every prediction must carry a breakdown of what contributed to it.**
-- Demo: a draft board that updates the risk profile live after each pick or ban.
+- Demo: a draft board that updates the risk profile live after each pick or ban, plus an **opponent panel** (pick/ban tendencies and how they shift by Fearless game number; in scope since 2026-12-30, from the judges' brief).
 - AI layer ("cherry on top"): **the model calculates; the AI only explains.** Rule-based one-liners come first and work offline; an LLM improves the wording and answers follow-ups. A second direction, words in and picks out, uses a local open-weight embedding model for precedent search over past drafts (numpy/FAISS, no database).
 - History: on 2026-12-09 these other directions were considered: a Fearless series planner, an opponent scouting report generator, a draft-tree stress tester, and a pure CVaR pick recommender. On 2026-12-18 the owner chose risk pricing, which takes in the Fearless angle.
 
