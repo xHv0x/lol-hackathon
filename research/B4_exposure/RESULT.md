@@ -45,7 +45,7 @@ The draft models help in 2026 (especially LCS and block 9) and not in 2025. With
 
 ## 4. Controls and descriptive results
 
-- **Shuffled-champion control:** with drafts scrambled across training games, F2 and F4 lose to F0 in all 10 shuffles (mean −5.2 and −6.2 gold; best −1.2 and −2.1). The real gains (+5.0 each) beat every shuffle. There is some draft signal, too small to clear the bar on its own.
+- **Shuffled-champion control:** with drafts scrambled across training games, F2 and F4 lose to F0 in all 10 shuffles (mean −5.2 and −6.2 gold; best −1.2 and −2.1). The real gains (+5.0 each) beat every shuffle. That is supporting evidence of some draft signal, not confirmation: with 10 shuffles the best possible resolution is about 1 in 11 (D-023).
 - **Spread (F1-S vs. F0-S):** −0.01 [−1.0, +1.0]. The labels say nothing about how wild the gold lead gets.
 - **F2 vs. F0:** +5.0 [−3.3, +13.4]. **F4 vs. F1:** +2.3 [−6.2, +10.7].
 - **Other minutes (same frozen penalties):** at minute 10, F4 vs. F0 +7.1 [−0.4, +14.3] and F1 +4.9 [−1.6, +11.0]; R² rises from 0.039 (F0) to 0.062 (F4). At minute 20 there is no gain (F1 −0.3, F4 +7.7, intervals wide). The draft's footprint is clearest early and fades by 20.

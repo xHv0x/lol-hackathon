@@ -171,6 +171,7 @@ One entry per method or setup decision. Entries are never edited after the fact;
 
 ## D-021. The board shows every estimate with a range and an evidence tag
 - Date: 2026-12-30
+- Refined by D-023: the tag is derived from three recorded dimensions (estimability, inferential evidence, predictive value).
 - Decision: every number on the draft board carries a range and one of three tags, taken from the research verdicts: **confirmed** (supported on confirmation folds or the vault), **suggestive** (an effect in the expected direction that didn't clear the bar), **not detected** (no evidence, or "not estimable here"). Nothing is hidden because it failed a test; it is labeled. A null B4 or B5 therefore changes tags, not the build.
 - Evidence: owner's choice, 2026-12-30. Fits the project's "uncertainty about p" principle (`CLAUDE.md`) and D-012's separation of engine and decision layer.
 - Alternatives considered: hiding unconfirmed components (simpler, but could leave only team strength on screen).
@@ -182,3 +183,14 @@ One entry per method or setup decision. Entries are never edited after the fact;
 - Evidence: C0 (a focused coefficient has far more power than a whole-family CRPS comparison; D-018 chose that route for H2); A6 (a scaling coefficient of −917 gold per label point on blocks 1–5, which is why blocks 1–5 are excluded from this test).
 - Alternatives considered: the CRPS comparisons only (about 30% power at A6's effect size); fitting on all development games (would reuse the games A6 already looked at).
 - Revisit if: never for B4; B5's H2 keeps D-018's all-development fit, since no analysis has looked at the engage tilt.
+
+## D-023. Theory review after B4: trade-off analysis, pricing rule, three evidence dimensions
+- Date: 2026-12-30
+- Decision: adopt `ADDENDUM_2026-12-30_THEORY_REVIEW.md`.
+  - **After B5** (whose pre-registered specification and rule stay unchanged), an exploratory follow-up: the scaling exposure–recovery trade-off (exposure, conditional win, net effect by behind / even / ahead state, scaling and engage jointly), plus B5 diagnostics (symmetry on real data, common support, extrapolation flags, effect sizes read against C0's power).
+  - **Engine:** the scaling effect enters only through the G15 distribution and the integration of conditional win probabilities, never as a separate win penalty. Shared, draft-independent G15 spread, with a sensitivity check for undetectable draft-dependent spreads (±10–15% per SD) on the frontier and the pick rankings.
+  - **Evidence:** each estimate records estimability (C0), inferential evidence (pre-registered tests) and predictive value (rolling-origin comparisons) separately. The board's single tag is derived from them, with the three shown on request. Estimation uncertainty is shown apart from game uncertainty. Shuffled-draft controls count as supporting evidence only. This refines D-021.
+  - **Time weighting** (equal, decay, season, patch) is a Tier-2 research item, chosen only from earlier observations; no extra weight on 2026 now.
+- Evidence: the owner's theory-AI review of the third progress update, 2026-12-30; Claude's feasibility notes (the follow-up is about half a day; the sensitivity check is engine arithmetic on fitted pieces).
+- Alternatives considered: folding the trade-off into B5 (rejected: B5 is pre-registered and must run as committed); a single evidence tag without dimensions (D-021 as first written).
+- Revisit if: the follow-up shows the joint model is too thin to estimate (then report "not estimable here").
