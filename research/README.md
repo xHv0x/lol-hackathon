@@ -51,7 +51,7 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 | B2 | Models | 1 | Champion estimator comparison | planned | |
 | B3 | Models | 2 | Nonlinearity and interaction probe | planned | |
 | B4 | Models | 1 | Draft → early game (exposure go/no-go) | supported (B4-H1); inconclusive (B4-1, B4-2); not supported (B4-3) | Confirmation 580 games / 258 series, 0 vault; code by Claude (D-019), run by the owner. **B4-H1:** scaling −509 g per label point [−961, −55] (−173 g per SD). B4-1 F1 vs F0 CRPS +2.7 [−9.8, +15.0]; B4-2 F4 vs F0 +5.0 [−10.0, +19.6]; B4-3 F1 vs F2 −2.3 (descriptive). R² F0 0.046 → F4 0.056; real gains beat all 10 shuffles; spread nothing; gains in 2026 and at min 10. |
-| B5 | Models | 1 | Draft-dependent recovery slope (recovery go/no-go) | planned | |
+| B5 | Models | 1 | Draft-dependent recovery slope (recovery go/no-go) | not supported (B5-H2, B5-H3) | 1,330 dev games / 615 series, 0 vault; code by Claude (D-019), run by the owner. **H2 engage tilt −0.05 [−0.40, +0.31]**: C0's 7.5-pt size ruled out (upper end ≈ 3.6 pts at −2,000). H3 −1.27 [−2.82, +0.28]. Rating × deficit −0.33 [−0.84, +0.18]. Exploratory: engage intercept given G15 +0.42 [+0.03, +0.80]. Families flat (best F1 no tilts +0.0049 [−0.0034, +0.0133]). Symmetry check exact. |
 | B6 | Models | 2 | Champion signatures | planned | |
 | B7 | Models | 3 | Draft policy model | planned | |
 | C0 | Risk | 1 | Power check by simulation | done | 1,330 Draft dev games (0 vault, 0 real b6–9 outcomes; 1,200 simulated reps, 0 cuts, 18.1 min, D-017 labels SHA-256 verified): **verdict-carrying** only for `F1-L` (74.0% det, 0.0% FPR), `F4-L` (68.0% on T1 / 20.0% on T2, 1.0% FPR), and `F1 vs F2` on `T1_L_500` (60.0% / 0.0% wrong; `S` 76% carries F2-S baseline-loss caveat); `F2-L` (38.0%, Spearman 0.572), `F1-S` (44.0% at 15% / 76.0% at 20%), all `R` OOF log-loss & slope tests (2–10%, though F1 `engage`-tilt cluster CI hits 54% at 7.5pp / 92% at 10pp), and `F3` (6–12% vs F2) are **not estimable here**. |
@@ -64,4 +64,4 @@ Track A notebooks are for the owner to run and explore interactively in PyCharm,
 
 ## Comparisons made so far
 
-Running count of model comparisons scored on development folds (`PROTOCOL.md` §8): **12** (A5 confirmation: 4; A2b confirmation at min 15: 4 pre-registered claims C1–C4; B4 confirmation: 4, B4-1, B4-2, B4-3, B4-H1).
+Running count of model comparisons scored on development folds (`PROTOCOL.md` §8): **14** (A5 confirmation: 4; A2b confirmation at min 15: 4 pre-registered claims C1–C4; B4 confirmation: 4, B4-1, B4-2, B4-3, B4-H1; B5: 2, B5-H2, B5-H3).
