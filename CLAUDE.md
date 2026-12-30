@@ -85,7 +85,7 @@ Source: https://github.com/cloud9esports/stl-hackathon-2026-grid-starter (read i
 - [x] Research setup for `v0.1` agreed (2026-12-26): plan, protocol, decision log, experiment index.
 - [x] Junie: groundwork F0–F4 (`docs/research/BRIEF_F_GROUNDWORK.md`). Done 2026-12-27.
 - [ ] Push the `v0-benchmark` tag to GitHub if the owner wants it there.
-- [ ] Before any public website: ask the organizers whether a public demo may show statistics calculated from the data. The data repo's `AGENTS.md` says not to put the data, or derived datasets containing it, anywhere outside the user's machine; its README allows aggregate results and charts in the project repo.
+- [x] Judge access settled (D-020, 2026-12-30): hosted demo holding aggregates only (no GRID files, no `derived/` tables), link for judges and organizers only, taken down after judging; local build from the judge's own GRID clone as fallback. The board tags every estimate confirmed / suggestive / not detected (D-021).
 - [x] `.idea/`: shared project files are no longer ignored (2026-12-19); PyCharm's own `.idea/.gitignore` keeps `workspace.xml` out. Not committed yet. Check `.junie/` / `.air/` the same way when they appear.
 - [x] License: MIT, `LICENSE` added 2026-12-19 (holder: GitHub username). Not committed yet.
 - [ ] Decide on the version-1 scope and timeline suggested in `docs/IDEAS.md` ("Review notes").

@@ -158,3 +158,20 @@ One entry per method or setup decision. Entries are never edited after the fact;
 - Evidence: the owner's account screen, 2026-12-30: both licenses (valid through 2027-02-09) out of credits; no known reset date.
 - Alternatives considered: buying credits (rejected by the owner); waiting for a reset (unknown date, deadline 2027-01-12).
 - Revisit if: credits come back.
+
+## D-020. Judge access: a hosted demo that holds only aggregates, plus a local build
+- Date: 2026-12-30
+- Decision: the working project is a hosted demo link for judges, backed by a local build as fallback.
+  - The hosted app holds only **aggregate outputs**: fitted coefficients, champion and composition summaries, label scores, and the few names needed to use the board (champions, teams, players: the "small excerpts reasonably necessary to demonstrate"). It never holds the GRID files, the `derived/` tables or anything from which rows could be rebuilt.
+  - The link is shared with judges and organizers only (unlisted, not advertised), and taken down after judging. The fitted model is not used after the Hackathon Period.
+  - The local build reads the data from the judge's own clone of the GRID repository (`STL_DATA_DIR`), with one setup command.
+- Evidence: the data `LICENSE.md`. "Data" covers derived datasets only where they "still contain or allow reconstruction" of the content. §(b) allows showing "results, statistics, charts and other outputs derived from the Data" to judges and organizers. §(a) forbids making the Data or derivatives available to third parties, which rules out hosting the tables. §(d) forbids models made available outside the Project or used after the Hackathon Period. The data README says judges get the data from the GRID repository. The category brief (owner, 2026-12-30) expects apps "powered by Official Esports Data from GRID", including a live predicted win rate.
+- Alternatives considered: asking the organizers first (not needed given the license text; still possible if a doubt comes up); local build only (safe but harder for judges).
+- Revisit if: the organizers say otherwise, or the hosting service's terms would give it rights over uploaded content.
+
+## D-021. The board shows every estimate with a range and an evidence tag
+- Date: 2026-12-30
+- Decision: every number on the draft board carries a range and one of three tags, taken from the research verdicts: **confirmed** (supported on confirmation folds or the vault), **suggestive** (an effect in the expected direction that didn't clear the bar), **not detected** (no evidence, or "not estimable here"). Nothing is hidden because it failed a test; it is labeled. A null B4 or B5 therefore changes tags, not the build.
+- Evidence: owner's choice, 2026-12-30. Fits the project's "uncertainty about p" principle (`CLAUDE.md`) and D-012's separation of engine and decision layer.
+- Alternatives considered: hiding unconfirmed components (simpler, but could leave only team strength on screen).
+- Revisit if: coaches or testers find the tags confusing.
