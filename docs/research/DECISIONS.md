@@ -175,3 +175,10 @@ One entry per method or setup decision. Entries are never edited after the fact;
 - Evidence: owner's choice, 2026-12-30. Fits the project's "uncertainty about p" principle (`CLAUDE.md`) and D-012's separation of engine and decision layer.
 - Alternatives considered: hiding unconfirmed components (simpler, but could leave only team strength on screen).
 - Revisit if: coaches or testers find the tags confusing.
+
+## D-022. B4 adds a focused H1 coefficient test on confirmation games
+- Date: 2026-12-30
+- Decision: alongside D-018's out-of-fold family comparisons, B4 pre-registers **B4-H1**: in a linear model of G15 on intercept, lineup rating and the team-average scaling difference, fitted on **confirmation blocks 6–9 only** (580 games), the scaling coefficient's 95% series-bootstrap interval must lie entirely below 0. Inconclusive if the point estimate is negative but the interval reaches 0. Agreed by the owner with the B4 plan, 2026-12-30.
+- Evidence: C0 (a focused coefficient has far more power than a whole-family CRPS comparison; D-018 chose that route for H2); A6 (a scaling coefficient of −917 gold per label point on blocks 1–5, which is why blocks 1–5 are excluded from this test).
+- Alternatives considered: the CRPS comparisons only (about 30% power at A6's effect size); fitting on all development games (would reuse the games A6 already looked at).
+- Revisit if: never for B4; B5's H2 keeps D-018's all-development fit, since no analysis has looked at the engage tilt.
